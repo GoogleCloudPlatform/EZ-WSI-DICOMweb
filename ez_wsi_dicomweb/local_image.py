@@ -79,7 +79,7 @@ class LocalImage(gcs_image.GcsImage):
     else:
       self._filename = ''
     super().__init__(
-        image_source,
+        image_source,  # pyrefly: ignore[bad-argument-type]
         image_dimensions=image_dimensions,
         credential_factory=credential_factory.NoAuthCredentialsFactory(),
     )

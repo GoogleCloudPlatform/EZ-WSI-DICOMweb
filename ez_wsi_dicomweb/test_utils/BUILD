@@ -1,4 +1,6 @@
 load("@ez_wsi_pip_deps//:requirements.bzl", "requirement")
+load("//third_party/bazel_rules/rules_python/python:py_binary.bzl", "py_binary")
+load("//third_party/bazel_rules/rules_python/python:py_library.bzl", "py_library")
 
 # Copyright 2023 Google LLC
 #
@@ -24,6 +26,7 @@ py_library(
     name = "dicom_test_utils",
     srcs = ["dicom_test_utils.py"],
     data = ["//ez_wsi_dicomweb:testdata_files"],
+    type_checking = True,
     deps = [
         "//ez_wsi_dicomweb:dicom_web_interface",
         "//ez_wsi_dicomweb:dicomweb_credential_factory",
@@ -35,6 +38,7 @@ py_library(
 py_library(
     name = "embedding_endpoint_mock",
     srcs = ["embedding_endpoint_mock.py"],
+    type_checking = True,
     deps = [
         requirement("pillow"),
         "//ez_wsi_dicomweb:credential_factory",
@@ -52,6 +56,7 @@ py_library(
 py_binary(
     name = "e2e_embedding_test",
     srcs = ["e2e_embedding_test.py"],
+    type_checking = True,
     deps = [
         "//ez_wsi_dicomweb:credential_factory",
         "//ez_wsi_dicomweb:dicom_slide",

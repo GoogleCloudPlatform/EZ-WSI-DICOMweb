@@ -1,4 +1,6 @@
 load("@ez_wsi_pip_deps//:requirements.bzl", "requirement")
+load("//third_party/bazel_rules/rules_python/python:py_library.bzl", "py_library")
+load("//third_party/bazel_rules/rules_python/python:py_test.bzl", "py_test")
 
 # Copyright 2023 Google LLC
 #
@@ -14,6 +16,7 @@ load("@ez_wsi_pip_deps//:requirements.bzl", "requirement")
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # ==============================================================================
+
 load("@rules_license//rules:license.bzl", "license")
 
 package(
@@ -39,6 +42,7 @@ exports_files([
 py_library(
     name = "ez_wsi_dicomweb",
     srcs = ["__init__.py"],
+    type_checking = True,
     deps = [
         ":dicom_frame_decoder",
         ":dicom_slide",
@@ -54,6 +58,7 @@ py_library(
 py_library(
     name = "dicom_web_interface",
     srcs = ["dicom_web_interface.py"],
+    type_checking = True,
     deps = [
         ":credential_factory",
         ":error_retry_util",
@@ -70,6 +75,7 @@ py_library(
 py_library(
     name = "slide_level_map",
     srcs = ["slide_level_map.py"],
+    type_checking = True,
     deps = [
         ":dicom_web_interface",
         ":ez_wsi_errors",
@@ -88,6 +94,7 @@ py_library(
     name = "dicom_slide",
     srcs = ["dicom_slide.py"],
     data = ["//third_party:icc_profiles"],
+    type_checking = True,
     deps = [
         ":base_patch",
         ":credential_factory",
@@ -115,6 +122,7 @@ py_library(
 py_library(
     name = "local_dicom_file_interface",
     srcs = ["local_dicom_file_interface.py"],
+    type_checking = True,
     deps = [
         ":dicom_frame_decoder",
         ":dicom_web_interface",
@@ -131,6 +139,7 @@ py_library(
 py_library(
     name = "image_util",
     srcs = ["image_util.py"],
+    type_checking = True,
     deps = [
         ":ez_wsi_errors",
         requirement("pillow"),
@@ -141,11 +150,13 @@ py_library(
 py_library(
     name = "base_patch",
     srcs = ["base_patch.py"],
+    type_checking = True,
 )
 
 py_library(
     name = "gcs_image",
     srcs = ["gcs_image.py"],
+    type_checking = True,
     deps = [
         ":base_patch",
         ":credential_factory",
@@ -163,6 +174,7 @@ py_library(
 py_library(
     name = "local_image",
     srcs = ["local_image.py"],
+    type_checking = True,
     deps = [
         ":credential_factory",
         ":gcs_image",
@@ -173,11 +185,13 @@ py_library(
 py_library(
     name = "magnification",
     srcs = ["magnification.py"],
+    type_checking = True,
 )
 
 py_library(
     name = "patch_generator",
     srcs = ["patch_generator.py"],
+    type_checking = True,
     deps = [
         ":credential_factory",
         ":dicom_slide",
@@ -200,6 +214,7 @@ filegroup(
 py_test(
     name = "dicom_web_interface_test",
     srcs = ["dicom_web_interface_test.py"],
+    type_checking = True,
     deps = [
         ":credential_factory",
         ":dicom_web_interface",
@@ -217,6 +232,7 @@ py_test(
 py_test(
     name = "slide_level_map_test",
     srcs = ["slide_level_map_test.py"],
+    type_checking = True,
     deps = [
         ":credential_factory",
         ":dicom_web_interface",
@@ -234,6 +250,7 @@ py_test(
 py_test(
     name = "dicom_slide_test",
     srcs = ["dicom_slide_test.py"],
+    type_checking = True,
     deps = [
         ":credential_factory",
         ":dicom_slide",
@@ -256,6 +273,7 @@ py_test(
 py_test(
     name = "gcs_image_test",
     srcs = ["gcs_image_test.py"],
+    type_checking = True,
     deps = [
         ":credential_factory",
         ":dicom_slide",
@@ -272,6 +290,7 @@ py_test(
 py_test(
     name = "local_image_test",
     srcs = ["local_image_test.py"],
+    type_checking = True,
     deps = [
         ":ez_wsi_errors",
         ":gcs_image",
@@ -285,12 +304,14 @@ py_test(
 py_test(
     name = "magnification_test",
     srcs = ["magnification_test.py"],
+    type_checking = True,
     deps = [":magnification"],
 )
 
 py_test(
     name = "patch_generator_test",
     srcs = ["patch_generator_test.py"],
+    type_checking = True,
     deps = [
         ":credential_factory",
         ":dicom_slide",
@@ -314,6 +335,7 @@ py_test(
 py_library(
     name = "dicom_frame_decoder",
     srcs = ["dicom_frame_decoder.py"],
+    type_checking = True,
     deps = [
         requirement("pillow"),
         requirement("opencv-python-headless"),
@@ -325,17 +347,20 @@ py_library(
 py_library(
     name = "ez_wsi_errors",
     srcs = ["ez_wsi_errors.py"],
+    type_checking = True,
 )
 
 py_test(
     name = "ez_wsi_errors_test",
     srcs = ["ez_wsi_errors_test.py"],
+    type_checking = True,
     deps = [":ez_wsi_errors"],
 )
 
 py_test(
     name = "dicom_store_test",
     srcs = ["dicom_store_test.py"],
+    type_checking = True,
     deps = [
         ":credential_factory",
         ":dicom_store",
@@ -348,6 +373,7 @@ py_test(
 py_test(
     name = "dicom_frame_decoder_test",
     srcs = ["dicom_frame_decoder_test.py"],
+    type_checking = True,
     deps = [
         ":dicom_frame_decoder",
         requirement("opencv-python-headless"),
@@ -359,6 +385,7 @@ py_test(
 py_library(
     name = "dicom_store",
     srcs = ["dicom_store.py"],
+    type_checking = True,
     deps = [
         ":credential_factory",
         ":dicom_slide",
@@ -375,18 +402,21 @@ py_library(
 py_library(
     name = "credential_factory",
     srcs = ["credential_factory.py"],
+    type_checking = True,
     deps = [requirement("cachetools")],
 )
 
 py_library(
     name = "dicomweb_credential_factory",
     srcs = ["dicomweb_credential_factory.py"],
+    type_checking = True,
     deps = [":credential_factory"],
 )
 
 py_library(
     name = "pixel_spacing",
     srcs = ["pixel_spacing.py"],
+    type_checking = True,
     deps = [
         ":ez_wsi_errors",
         requirement("dataclasses_json"),
@@ -396,6 +426,7 @@ py_library(
 py_library(
     name = "pixel_spacing_converter",
     srcs = ["pixel_spacing_converter.py"],
+    type_checking = True,
     deps = [
         ":ez_wsi_errors",
         ":magnification",
@@ -406,6 +437,7 @@ py_library(
 py_test(
     name = "pixel_spacing_test",
     srcs = ["pixel_spacing_test.py"],
+    type_checking = True,
     deps = [
         ":ez_wsi_errors",
         ":pixel_spacing",
@@ -415,6 +447,7 @@ py_test(
 py_test(
     name = "pixel_spacing_converter_test",
     srcs = ["pixel_spacing_converter_test.py"],
+    type_checking = True,
     deps = [
         ":ez_wsi_errors",
         ":magnification",
@@ -425,6 +458,7 @@ py_test(
 py_library(
     name = "local_dicom_slide_cache",
     srcs = ["local_dicom_slide_cache.py"],
+    type_checking = True,
     deps = [
         ":credential_factory",
         ":dicom_web_interface",
@@ -442,6 +476,7 @@ py_library(
 py_test(
     name = "local_dicom_slide_cache_test",
     srcs = ["local_dicom_slide_cache_test.py"],
+    type_checking = True,
     deps = [
         ":credential_factory",
         ":dicom_slide",
@@ -460,17 +495,20 @@ py_test(
 py_library(
     name = "ez_wsi_logging_factory",
     srcs = ["ez_wsi_logging_factory.py"],
+    type_checking = True,
 )
 
 py_test(
     name = "ez_wsi_logging_factory_test",
     srcs = ["ez_wsi_logging_factory_test.py"],
+    type_checking = True,
     deps = [":ez_wsi_logging_factory"],
 )
 
 py_library(
     name = "local_dicom_slide_cache_types",
     srcs = ["local_dicom_slide_cache_types.py"],
+    type_checking = True,
     deps = [
         ":slide_level_map",
     ],
@@ -479,6 +517,7 @@ py_library(
 py_library(
     name = "patch_embedding",
     srcs = ["patch_embedding.py"],
+    type_checking = True,
     deps = [
         ":credential_factory",
         ":dicom_slide",
@@ -500,6 +539,7 @@ py_library(
 py_library(
     name = "patch_embedding_types",
     srcs = ["patch_embedding_types.py"],
+    type_checking = True,
     deps = [
         ":dicom_slide",
         ":ez_wsi_errors",
@@ -512,6 +552,7 @@ py_library(
 py_library(
     name = "error_retry_util",
     srcs = ["error_retry_util.py"],
+    type_checking = True,
     deps = [
         ":ez_wsi_errors",
     ],
@@ -520,6 +561,7 @@ py_library(
 py_library(
     name = "embedding_metrics",
     srcs = ["embedding_metrics.py"],
+    type_checking = True,
     deps = [
         requirement("numpy"),
     ],
@@ -528,12 +570,14 @@ py_library(
 py_test(
     name = "embedding_metrics_test",
     srcs = ["embedding_metrics_test.py"],
+    type_checking = True,
     deps = [":embedding_metrics"],
 )
 
 py_library(
     name = "patch_embedding_endpoints",
     srcs = ["patch_embedding_endpoints.py"],
+    type_checking = True,
     deps = [
         ":credential_factory",
         ":dicom_slide",
@@ -555,6 +599,7 @@ py_library(
 py_library(
     name = "patch_embedding_ensemble_methods",
     srcs = ["patch_embedding_ensemble_methods.py"],
+    type_checking = True,
     deps = [
         ":ez_wsi_errors",
         ":patch_embedding_endpoints",
@@ -566,6 +611,7 @@ py_library(
 py_test(
     name = "patch_embedding_ensemble_methods_test",
     srcs = ["patch_embedding_ensemble_methods_test.py"],
+    type_checking = True,
     deps = [
         ":credential_factory",
         ":dicom_slide",
@@ -586,6 +632,7 @@ py_test(
 py_test(
     name = "patch_embedding_endpoints_test",
     srcs = ["patch_embedding_endpoints_test.py"],
+    type_checking = True,
     deps = [
         ":credential_factory",
         ":dicom_slide",
@@ -613,6 +660,7 @@ py_test(
 py_test(
     name = "patch_embedding_test",
     srcs = ["patch_embedding_test.py"],
+    type_checking = True,
     deps = [
         ":credential_factory",
         ":dicom_slide",
@@ -641,6 +689,7 @@ py_test(
 py_test(
     name = "credential_factory_test",
     srcs = ["credential_factory_test.py"],
+    type_checking = True,
     deps = [
         ":credential_factory",
         ":dicomweb_credential_factory",
@@ -651,6 +700,7 @@ py_test(
 py_test(
     name = "patch_embedding_types_test",
     srcs = ["patch_embedding_types_test.py"],
+    type_checking = True,
     deps = [
         ":ez_wsi_errors",
         ":patch_embedding_types",

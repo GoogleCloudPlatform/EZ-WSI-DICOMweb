@@ -50,7 +50,7 @@ class _DicomRef:
 
   @property
   def pydicom_metadata(self) -> pydicom.dataset.FileDataset:
-    return self._pydicom_metadata
+    return self._pydicom_metadata  # pyrefly: ignore[bad-return]
 
   @property
   def uid_tuple(self) -> tuple[str, str, str]:
@@ -93,7 +93,7 @@ class _DicomRef:
 def _get_pixel_format(dcm: pydicom.dataset.FileDataset) -> np.dtype:
   bytes_per_sample = math.ceil(dcm.BitsAllocated / 8)
   if bytes_per_sample == 1:
-    return np.uint8  # pytype: disable=bad-return-type  # numpy-scalars
+    return np.uint8  # pyrefly: ignore[bad-return]
   else:
     raise ez_wsi_errors.UnsupportedPixelFormatError(
         f'Pixel format not supported. BITS_ALLOCATED = {dcm.BitsAllocated}'
@@ -271,7 +271,7 @@ class LocalDicomFileInterface:
             dcm.Rows, dcm.Columns, dcm.SamplesPerPixel
         )
       else:
-        return dicom_frame_decoder.decode_dicom_compressed_frame_bytes(
+        return dicom_frame_decoder.decode_dicom_compressed_frame_bytes(  # pyrefly: ignore[bad-return]
             fb, dcm.file_meta.TransferSyntaxUID
         )
     with io.BytesIO() as buffer:

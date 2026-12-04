@@ -13,6 +13,7 @@
 # limitations under the License.
 # ==============================================================================
 """Holds Gcs State for mock implementation."""
+
 import base64
 import contextlib
 import copy
@@ -64,7 +65,7 @@ def _get_file_md5_hash(path: str) -> str:
 
 
 def called_inside_context_manager(
-    method: Callable[..., Any]
+    method: Callable[..., Any],
 ) -> Callable[..., Any]:
   """Decorator tests if method is called within context manager block.
 
@@ -128,7 +129,7 @@ class GcsStateMock(contextlib.ExitStack):
           raise gcs_mock_types.GcsMockError(
               f'Path: "{path}" does not reference a directory.'
           )
-        self._buckets[bucket_name] = path.rstrip('/')
+        self._buckets[bucket_name] = path.rstrip('/')  # pyrefly: ignore[unsupported-operation]
       self._init_mock_metadata_state()
       return self
     except:
@@ -217,9 +218,9 @@ class GcsStateMock(contextlib.ExitStack):
     with self._lock:
       if bucket.name not in self._buckets:
         try:
-          bucket_path = os.path.join(self._get_temp_dir_path(), bucket.name)
+          bucket_path = os.path.join(self._get_temp_dir_path(), bucket.name)  # pyrefly: ignore[no-matching-overload]
           os.mkdir(bucket_path)
-          self._buckets[bucket.name] = bucket_path
+          self._buckets[bucket.name] = bucket_path  # pyrefly: ignore[unsupported-operation]
           return
         except FileExistsError:
           pass
@@ -229,6 +230,22 @@ class GcsStateMock(contextlib.ExitStack):
           ' requested bucketname is not available. The bucket namespace is'
           ' shared by all users of the system. Please select a different'
           ' name and try again'
+      )
+
+  @called_inside_context_manager
+  def delete_bucket(self, bucket_name: str) -> None:
+    """Deletes bucket.
+
+    Args:
+      bucket_name: Name of bucket to delete.
+    """
+    with self._lock:
+      if bucket_name in self._buckets:
+        del self._buckets[bucket_name]
+        return
+      raise exceptions.NotFound(
+          f'{gcs_mock_types.HttpMethod.DELETE.value} '
+          f'{gcs_mock_constants.GCS_BASE_HTTPS_URL}/b/{bucket_name}'
       )
 
   @called_inside_context_manager
@@ -252,9 +269,11 @@ class GcsStateMock(contextlib.ExitStack):
         bucket does not exist to ensure code implemented in mock handles case.
       google.api_core.exceptions.NotFound: Bucket does not exist.
     """
-    if len(bucket.name) < 3:
+    if len(bucket.name) < 3:  # pyrefly: ignore[bad-argument-type]
       raise exceptions.BadRequest(
-          f'{http_method.value} {gcs_mock_constants.GCS_BASE_HTTPS_URL}/storage/v1{{bucket.path}}'
+          # pyrefly: ignore[bad-argument-type]
+          f'{http_method.value}'
+          f' {gcs_mock_constants.GCS_BASE_HTTPS_URL}/storage/v1{{bucket.path}}'
           ' Bucket names must be at least 3 characters in length, got'
           f" {len(bucket.name)}: '{bucket.name}'"
       )
@@ -299,11 +318,11 @@ class GcsStateMock(contextlib.ExitStack):
     file_paths = []
     with self._lock:
       self._validate_bucket(bucket, http_method=gcs_mock_types.HttpMethod.GET)
-      bucket_path = self._buckets[bucket.name]
-      for dir_struct in os.walk(bucket_path):
+      bucket_path = self._buckets[bucket.name]  # pyrefly: ignore[bad-index]
+      for dir_struct in os.walk(bucket_path):  # pyrefly: ignore[bad-argument-type]
         dirpath, _, dir_filenames = dir_struct
         # add one for file seperator
-        blob_dir = dirpath[len(bucket_path) :].lstrip('/')
+        blob_dir = dirpath[len(bucket_path) :].lstrip('/')  # pyrefly: ignore[bad-argument-type]
         for name in dir_filenames:
           if not blob_dir:
             file_paths.append(name)
@@ -332,7 +351,7 @@ class GcsStateMock(contextlib.ExitStack):
     bucket_path = self._buckets.get(bucket.name)
     if bucket_path is None:
       return ''
-    return os.path.join(bucket_path, blob.name)
+    return os.path.join(bucket_path, blob.name)  # pyrefly: ignore[no-matching-overload]
 
   @called_inside_context_manager
   def _init_mock_metadata_state(self) -> None:
@@ -359,6 +378,7 @@ class GcsStateMock(contextlib.ExitStack):
       if_etag_not_match: Optional[gcs_mock_types.EtagType] = None,
       if_metageneration_match: Optional[int] = None,
       if_metageneration_not_match: Optional[int] = None,
+      soft_deleted: Optional[bool] = None,
   ) -> bool:
     """Returns True if bucket exists.
 
@@ -369,6 +389,7 @@ class GcsStateMock(contextlib.ExitStack):
       if_metageneration_match: Raise if provided value != blob.metageneration.
       if_metageneration_not_match: Raise if provided value ==
         blob.metageneration.
+      soft_deleted: Optional. Unused in mock.
 
     Raises:
       google.api_core.exceptions.BadRequest: Blob name is less than 3 chars.
@@ -377,11 +398,12 @@ class GcsStateMock(contextlib.ExitStack):
         bucket does not exist to ensure code implemented in mock handles case.
       google.api_core.exceptions.NotFound: Bucket does not exist.
     """
-    del (
+    del (  # pyrefly: ignore[unsupported-delete]
         if_etag_match,
         if_etag_not_match,
         if_metageneration_match,
         if_metageneration_not_match,
+        soft_deleted,
     )
     with self._lock:
       self._validate_bucket(bucket, http_method=gcs_mock_types.HttpMethod.GET)
@@ -464,6 +486,7 @@ class GcsStateMock(contextlib.ExitStack):
       blob: gcs_mock_types.GcsBlobType,
       http_method: gcs_mock_types.HttpMethod,
       storage_op: str = '',
+      soft_deleted: Optional[bool] = None,
   ) -> str:
     """Validates if a blob exists and returns path to blob on file system.
 
@@ -471,6 +494,7 @@ class GcsStateMock(contextlib.ExitStack):
       blob: Mocked Blob.
       http_method: Method to include in exception message if blob not found.
       storage_op: Optional text to add to blob path in exception message
+      soft_deleted: Optional. Unused in mock.
 
     Returns:
       path to blob on file-system.
@@ -478,6 +502,7 @@ class GcsStateMock(contextlib.ExitStack):
     Raises:
       google.api_core.exceptions.NotFound: Blob does not exist.
     """
+    del soft_deleted
     blob_path = self._get_blob_path(blob)
     if os.path.isfile(blob_path):
       if blob_path not in self._blob_state:
@@ -505,6 +530,7 @@ class GcsStateMock(contextlib.ExitStack):
       if_generation_not_match: Optional[int],
       if_metageneration_match: Optional[int],
       if_metageneration_not_match: Optional[int],
+      soft_deleted: Optional[bool] = None,
   ) -> bool:
     """Returns true if blob exists as file in gcs mock.
 
@@ -523,6 +549,7 @@ class GcsStateMock(contextlib.ExitStack):
       if_metageneration_match: Raise if provided value != blob.metageneration.
       if_metageneration_not_match: Raise if provided value ==
         blob.metageneration.
+      soft_deleted: Optional. Unused in mock.
 
     Returns:
       True if blob exists; False if not.
@@ -542,7 +569,9 @@ class GcsStateMock(contextlib.ExitStack):
       except (exceptions.Forbidden, exceptions.NotFound) as _:
         return False
       try:
-        self._validate_blob_exists_and_return_mock_path(blob, http_method)
+        self._validate_blob_exists_and_return_mock_path(
+            blob, http_method, soft_deleted=soft_deleted
+        )
       except exceptions.NotFound:
         return False
       self._test_valid_blob_metadata(
@@ -620,7 +649,7 @@ class GcsStateMock(contextlib.ExitStack):
           if_metageneration_not_match,
       )
       blob_state = self._blob_state[path]
-      blob_state.metageneration += 1
+      blob_state.metageneration += 1  # pyrefly: ignore[unsupported-operation]
       blob_state.metadata = (
           {} if blob.metadata is None else copy.copy(blob.metadata)
       )
@@ -638,6 +667,7 @@ class GcsStateMock(contextlib.ExitStack):
       if_generation_not_match: Optional[int],
       if_metageneration_match: Optional[int],
       if_metageneration_not_match: Optional[int],
+      soft_deleted: Optional[bool] = None,
   ) -> blob_state_mock.BlobStateMock:
     """Returns  blob's state on gcs mock.
 
@@ -655,6 +685,7 @@ class GcsStateMock(contextlib.ExitStack):
       if_metageneration_match: Raise if provided value != blob.metageneration.
       if_metageneration_not_match: Raise if provided value ==
         blob.metageneration.
+      soft_deleted: Optional. Unused in mock.
 
     Returns:
       Blobs state on gcs mock.
@@ -684,7 +715,9 @@ class GcsStateMock(contextlib.ExitStack):
     with self._lock:
       http_method = gcs_mock_types.HttpMethod.GET
       self._validate_bucket(blob.bucket, http_method)
-      path = self._validate_blob_exists_and_return_mock_path(blob, http_method)
+      path = self._validate_blob_exists_and_return_mock_path(
+          blob, http_method, soft_deleted=soft_deleted
+      )
       self._test_valid_blob_metadata(
           blob, http_method, 'etag', if_etag_match, if_etag_not_match
       )
@@ -811,7 +844,7 @@ class GcsStateMock(contextlib.ExitStack):
         byte range.
     """
     del raw_download
-    if checksum not in (None, 'md5', 'crc32c'):
+    if checksum not in (None, 'auto', 'md5', 'crc32c'):
       raise gcs_mock_types.GcsMockError('Invalid checksum parameter value.')
     with self._lock:
       http_method = gcs_mock_types.HttpMethod.GET
@@ -846,7 +879,7 @@ class GcsStateMock(contextlib.ExitStack):
             )
           infile.seek(start)
         if end is not None:
-          return (infile.read(end - start + 1), source_blob_state)
+          return (infile.read(end - start + 1), source_blob_state)  # pyrefly: ignore[unsupported-operation]
         return (infile.read(), source_blob_state)
 
   @called_inside_context_manager
@@ -918,7 +951,7 @@ class GcsStateMock(contextlib.ExitStack):
           if_generation_not_match, or if_metageneration_not_match) failed.
     """
     with self._lock:
-      if checksum not in (None, 'md5', 'crc32c'):
+      if checksum not in (None, 'auto', 'md5', 'crc32c'):
         raise gcs_mock_types.GcsMockError('Invalid checksum parameter value.')
       http_method = gcs_mock_types.HttpMethod.PUT
       self._validate_bucket(blob.bucket, http_method)
@@ -1026,7 +1059,7 @@ class GcsStateMock(contextlib.ExitStack):
           path = self._validate_blob_exists_and_return_mock_path(
               source_blob, http_method
           )
-          component_count += self._blob_state[path].component_count
+          component_count += self._blob_state[path].component_count  # pyrefly: ignore[unsupported-operation]
           with open(path, 'rb') as infile:
             source_bytes.write(infile.read())
         path = self._get_blob_path(blob)

@@ -28,6 +28,7 @@ py_library(
         "dicom_store_mock.py",
     ],
     srcs_version = "PY3",
+    type_checking = True,
     deps = [
         ":dicom_store_mock_types",
         ":dicom_uid_value_map",
@@ -44,6 +45,7 @@ py_library(
         "dicom_store_mock_types.py",
     ],
     srcs_version = "PY3",
+    type_checking = True,
 )
 
 filegroup(
@@ -63,6 +65,7 @@ py_test(
     ],
     python_version = "PY3",
     srcs_version = "PY3",
+    type_checking = True,
     deps = [
         ":dicom_store_mock",
         ":dicom_store_mock_types",
@@ -77,6 +80,7 @@ py_library(
         "dicom_uid_value_map.py",
     ],
     srcs_version = "PY3",
+    type_checking = True,
 )
 
 py_test(
@@ -86,5 +90,6 @@ py_test(
     ],
     python_version = "PY3",
     srcs_version = "PY3",
+    type_checking = True,
     deps = [":dicom_uid_value_map"],
 )

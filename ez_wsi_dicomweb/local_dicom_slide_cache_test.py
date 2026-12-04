@@ -497,7 +497,7 @@ class LocalDicomSlideCacheTest(parameterized.TestCase):
           ' instance_cache_worker_trace_uid:(.*?)',
           mk_logger.call_args.args[1],
       )
-    results = match.groups()  # pytype: disable=attribute-error
+    results = match.groups()  # pyrefly: ignore[missing-attribute]
     return {
         'instance_cache_lifetime_trace_uid': results[0],
         'instance_cache_worker_trace_uid': results[1],
@@ -797,8 +797,8 @@ class LocalDicomSlideCacheTest(parameterized.TestCase):
     dicom_web_path = TEST_PATH
     cache = _test_inference_cache()
     cache._running_futures[dicom_web_path.complete_url] = {
-        'mock_future_1': [(2, 5)],
-        'mock_future_2': [(10, 12)],
+        'mock_future_1': [(2, 5)],  # pyrefly: ignore[bad-assignment]
+        'mock_future_2': [(10, 12)],  # pyrefly: ignore[bad-assignment]
     }
     for dicom_instance_path, future in remove_futures:
       cache._remove_finished_future(dicom_instance_path, future)
@@ -812,8 +812,8 @@ class LocalDicomSlideCacheTest(parameterized.TestCase):
   def test_is_frame_number_loading_true(self, frame_number):
     cache = _test_inference_cache()
     cache._running_futures[self.test_dicom_instance_path.complete_url] = {
-        'mock_future_1': [(2, 5)],
-        'mock_future_2': [(10, 12)],
+        'mock_future_1': [(2, 5)],  # pyrefly: ignore[bad-assignment]
+        'mock_future_2': [(10, 12)],  # pyrefly: ignore[bad-assignment]
     }
     self.assertTrue(
         cache._is_frame_number_loading(
@@ -825,8 +825,8 @@ class LocalDicomSlideCacheTest(parameterized.TestCase):
   def test_is_frame_number_loading_false(self, frame_number):
     cache = _test_inference_cache()
     cache._running_futures[self.test_dicom_instance_path.complete_url] = {
-        'mock_future_1': [(2, 5)],
-        'mock_future_2': [(10, 12)],
+        'mock_future_1': [(2, 5)],  # pyrefly: ignore[bad-assignment]
+        'mock_future_2': [(10, 12)],  # pyrefly: ignore[bad-assignment]
     }
     self.assertFalse(
         cache._is_frame_number_loading(
@@ -838,8 +838,8 @@ class LocalDicomSlideCacheTest(parameterized.TestCase):
   def test_is_frame_number_loading_instance_not_found_false(self, frame_number):
     cache = _test_inference_cache()
     cache._running_futures[self.test_dicom_instance_path.complete_url] = {
-        'mock_future_1': [(2, 5)],
-        'mock_future_2': [(10, 12)],
+        'mock_future_1': [(2, 5)],  # pyrefly: ignore[bad-assignment]
+        'mock_future_2': [(10, 12)],  # pyrefly: ignore[bad-assignment]
     }
     self.assertFalse(
         cache._is_frame_number_loading(BAD_TEST_PATH, frame_number)
@@ -862,8 +862,8 @@ class LocalDicomSlideCacheTest(parameterized.TestCase):
   ):
     cache = _test_inference_cache()
     cache._running_futures[TEST_PATH.complete_url] = {
-        'mock_future_1': [(2, 5)],
-        'mock_future_2': [(10, 12)],
+        'mock_future_1': [(2, 5)],  # pyrefly: ignore[bad-assignment]
+        'mock_future_2': [(10, 12)],  # pyrefly: ignore[bad-assignment]
     }
     self.assertLen(
         cache._get_instance_future_loading_frame_ranges(instance_path),
@@ -1532,7 +1532,7 @@ class LocalDicomSlideCacheTest(parameterized.TestCase):
 
   def test_get_instance_path_list_from_unexpected_type_raises(self):
     with self.assertRaises(local_dicom_slide_cache_types.UnexpectedTypeError):
-      local_dicom_slide_cache._get_instance_path_list('bad')
+      local_dicom_slide_cache._get_instance_path_list('bad')  # pyrefly: ignore[bad-argument-type]
 
   def test_optimization_hint_accessor(self):
     cache = _test_inference_cache()
@@ -1670,7 +1670,7 @@ class LocalDicomSlideCacheTest(parameterized.TestCase):
     encaps_data = [b'0' * i for i in range(1, 1 + frame_count)]
     ds = dicom_test_utils.create_test_dicom_instance('1.1', '1.1.2', '1.1.2.3')
     ds.PixelData = pydicom.encaps.encapsulate(encaps_data, has_bot=has_bot)
-    ds.file_meta.TransferSyntaxUID = '1.2.840.10008.1.2.4.50'
+    ds.file_meta.TransferSyntaxUID = '1.2.840.10008.1.2.4.50'  # pyrefly: ignore[bad-assignment]
     ds.NumberOfFrames = frame_count
     with io.BytesIO() as buffer:
       ds.save_as(buffer)
@@ -1690,7 +1690,7 @@ class LocalDicomSlideCacheTest(parameterized.TestCase):
     ds.PixelData = pixel_data
     ds.ExtendedOffsetTable = offset_table
     ds.ExtendedOffsetTableLengths = table_length
-    ds.file_meta.TransferSyntaxUID = '1.2.840.10008.1.2.4.50'
+    ds.file_meta.TransferSyntaxUID = '1.2.840.10008.1.2.4.50'  # pyrefly: ignore[bad-assignment]
     ds.NumberOfFrames = frame_count
     with io.BytesIO() as buffer:
       ds.save_as(buffer)

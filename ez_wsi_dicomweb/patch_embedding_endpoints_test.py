@@ -96,7 +96,7 @@ def _predictions(pred: List[Any]) -> Dict[str, Any]:
 
 def _load_img_bytes(img: str) -> bytes:
   """Decode base64 encoded image to uncompressed bytes."""
-  with PIL.Image.open(io.BytesIO(base64.b64decode(img))) as img:
+  with PIL.Image.open(io.BytesIO(base64.b64decode(img))) as img:  # pyrefly: ignore[bad-argument-type]
     return np.asarray(img).tobytes()
 
 
@@ -277,7 +277,7 @@ class PatchEmbeddingEndpointsTest(parameterized.TestCase):
         y=0,
         width=endpoint.patch_width(),
         height=endpoint.patch_height(),
-        source_image_level=self.slide.get_level_by_pixel_spacing(self.ps),
+        source_image_level=self.slide.get_level_by_pixel_spacing(self.ps),  # pyrefly: ignore[bad-argument-type]
     )
     mock_embedding_patch_2 = dicom_slide.DicomPatch(
         source=self.slide,
@@ -285,7 +285,7 @@ class PatchEmbeddingEndpointsTest(parameterized.TestCase):
         y=0,
         width=endpoint.patch_width(),
         height=endpoint.patch_height(),
-        source_image_level=self.slide.get_level_by_pixel_spacing(self.ps),
+        source_image_level=self.slide.get_level_by_pixel_spacing(self.ps),  # pyrefly: ignore[bad-argument-type]
     )
     mock_source_patch = dicom_slide.DicomPatch(
         source=self.slide,
@@ -293,7 +293,7 @@ class PatchEmbeddingEndpointsTest(parameterized.TestCase):
         y=0,
         width=1024,
         height=2048,
-        source_image_level=self.slide.get_level_by_pixel_spacing(self.ps),
+        source_image_level=self.slide.get_level_by_pixel_spacing(self.ps),  # pyrefly: ignore[bad-argument-type]
     )
     slide_embedding_source_1 = patch_embedding_types.SlideEmbeddingSource(
         [
@@ -487,7 +487,7 @@ class PatchEmbeddingEndpointsTest(parameterized.TestCase):
         y=0,
         width=endpoint.patch_width(),
         height=endpoint.patch_height(),
-        source_image_level=self.slide.get_level_by_pixel_spacing(self.ps),
+        source_image_level=self.slide.get_level_by_pixel_spacing(self.ps),  # pyrefly: ignore[bad-argument-type]
     )
     mock_source_patch = dicom_slide.DicomPatch(
         source=self.slide,
@@ -495,7 +495,7 @@ class PatchEmbeddingEndpointsTest(parameterized.TestCase):
         y=0,
         width=1024,
         height=2048,
-        source_image_level=self.slide.get_level_by_pixel_spacing(self.ps),
+        source_image_level=self.slide.get_level_by_pixel_spacing(self.ps),  # pyrefly: ignore[bad-argument-type]
     )
     slide_embedding_source = patch_embedding_types.SlideEmbeddingSource(
         [
@@ -584,7 +584,7 @@ class PatchEmbeddingEndpointsTest(parameterized.TestCase):
     old_val = patch_embedding_endpoints._WHOLE_IMAGE_SIZE_SAFTY_MARGIN
     try:
       patch_embedding_endpoints._WHOLE_IMAGE_SIZE_SAFTY_MARGIN = (
-          patch_embedding_endpoints._MAX_VERTEX_AI_V1_REQUEST_SIZE_BYTES - 1
+          patch_embedding_endpoints._MAX_VERTEX_AI_V1_REQUEST_SIZE_BYTES - 1  # pyrefly: ignore[bad-assignment]
       )
       result = patch_embedding_endpoints._gcs_image_json_metadata(
           source,
@@ -613,7 +613,7 @@ class PatchEmbeddingEndpointsTest(parameterized.TestCase):
     )
     patches = result.get(_EndpointJsonKeys.PATCHES)
     self.assertLen(patches, 1)
-    metadata_patch = gcs_image.GcsPatch.create_from_json(patches[0])
+    metadata_patch = gcs_image.GcsPatch.create_from_json(patches[0])  # pyrefly: ignore[unsupported-operation]
     np.testing.assert_array_equal(
         metadata_patch.image_bytes(), patch.image_bytes()
     )
@@ -640,11 +640,11 @@ class PatchEmbeddingEndpointsTest(parameterized.TestCase):
     )
     patches = result.get(_EndpointJsonKeys.PATCHES)
     self.assertLen(patches, 2)
-    metadata_patch = gcs_image.GcsPatch.create_from_json(patches[0])
+    metadata_patch = gcs_image.GcsPatch.create_from_json(patches[0])  # pyrefly: ignore[unsupported-operation]
     np.testing.assert_array_equal(
         metadata_patch.image_bytes(), patch_1.image_bytes()
     )
-    metadata_patch = gcs_image.GcsPatch.create_from_json(patches[1])
+    metadata_patch = gcs_image.GcsPatch.create_from_json(patches[1])  # pyrefly: ignore[unsupported-operation]
     np.testing.assert_array_equal(
         metadata_patch.image_bytes(), patch_2.image_bytes()
     )
@@ -700,12 +700,12 @@ class PatchEmbeddingEndpointsTest(parameterized.TestCase):
     # Assert that the image bytes are the same even though the encodings of the
     # images are different (different sizes).
     self.assertNotEqual(
-        hashlib.sha256(base64.b64decode(image_1)).hexdigest(),
-        hashlib.sha256(base64.b64decode(image_2)).hexdigest(),
+        hashlib.sha256(base64.b64decode(image_1)).hexdigest(),  # pyrefly: ignore[bad-argument-type]
+        hashlib.sha256(base64.b64decode(image_2)).hexdigest(),  # pyrefly: ignore[bad-argument-type]
     )
     np.testing.assert_array_equal(
-        gcs_image.GcsImage.create_from_json(image_1).image_bytes(),
-        gcs_image.GcsImage.create_from_json(image_2).image_bytes(),
+        gcs_image.GcsImage.create_from_json(image_1).image_bytes(),  # pyrefly: ignore[bad-argument-type]
+        gcs_image.GcsImage.create_from_json(image_2).image_bytes(),  # pyrefly: ignore[bad-argument-type]
     )
 
   def test_gcs_image_json_metadata_transfers_for_large_gcs_does_not_include_md(
@@ -953,7 +953,7 @@ class PatchEmbeddingEndpointsTest(parameterized.TestCase):
         ' expected: 0; received: 1.',
     ):
       patch_embedding_endpoints.V2PatchEmbeddingEndpoint().process_response(
-          [source], patch_embedding_endpoints._VertexModelResult(pred_list)
+          [source], patch_embedding_endpoints._VertexModelResult(pred_list)  # pyrefly: ignore[bad-argument-type]
       )
 
   def test_prediction_v2_and_embedding_coordinates_do_not_match_raise(self):
@@ -979,7 +979,7 @@ class PatchEmbeddingEndpointsTest(parameterized.TestCase):
         'Embedding patch coordinates or dimensions do not match request.',
     ):
       patch_embedding_endpoints.V2PatchEmbeddingEndpoint().process_response(
-          [source], patch_embedding_endpoints._VertexModelResult(pred_list)
+          [source], patch_embedding_endpoints._VertexModelResult(pred_list)  # pyrefly: ignore[bad-argument-type]
       )
 
   @parameterized.parameters([True, False])
@@ -1433,11 +1433,11 @@ class PatchEmbeddingEndpointsTest(parameterized.TestCase):
     )
     endpoint = patch_embedding_endpoints.V2PatchEmbeddingEndpoint()
     request = endpoint.prepare_embedding_request(slide_embedding_source)
-    del request._embedding_request['patch_coordinates']  # pytype: disable=unsupported-operands
+    del request._embedding_request['patch_coordinates']  # pyrefly: ignore[unsupported-operation]
     old_val = patch_embedding_endpoints._MAX_VERTEX_AI_V1_REQUEST_SIZE_BYTES
     try:
       patch_embedding_endpoints._MAX_VERTEX_AI_V1_REQUEST_SIZE_BYTES = (
-          request.json_size_in_bytes - 1
+          request.json_size_in_bytes - 1  # pyrefly: ignore[bad-assignment]
       )
       result = request._split_on_patch_coordinates_only(
           endpoint, request.json_size_in_bytes - 1
@@ -1464,7 +1464,7 @@ class PatchEmbeddingEndpointsTest(parameterized.TestCase):
     old_val = patch_embedding_endpoints._MAX_VERTEX_AI_V1_REQUEST_SIZE_BYTES
     try:
       patch_embedding_endpoints._MAX_VERTEX_AI_V1_REQUEST_SIZE_BYTES = (
-          request.json_size_in_bytes - 1
+          request.json_size_in_bytes - 1  # pyrefly: ignore[bad-assignment]
       )
       result = request._split_on_patch_coordinates_only(
           endpoint, request.json_size_in_bytes - 1
@@ -1472,7 +1472,7 @@ class PatchEmbeddingEndpointsTest(parameterized.TestCase):
     finally:
       patch_embedding_endpoints._MAX_VERTEX_AI_V1_REQUEST_SIZE_BYTES = old_val
     self.assertEqual(
-        result[0].json,  # pytype: disable=attribute-error
+        result[0].json,  # pyrefly: ignore[missing-attribute]
         '{"image_file_uri": "gs:///placeholder.png", "extensions":'
         ' {"require_patches_fully_in_source_image": "True",'
         ' "transform_imaging_to_icc_profile": "NONE", "ez_wsi_state":'
@@ -1481,7 +1481,7 @@ class PatchEmbeddingEndpointsTest(parameterized.TestCase):
         ' "*"]}}, "patch_coordinates": [{"x_origin": 0, "y_origin": 0, "width":'
         ' 10, "height": 10}]}',
     )
-    self.assertEqual(result[0].slide_embedding_source.patches, [source])  # pytype: disable=attribute-error
+    self.assertEqual(result[0].slide_embedding_source.patches, [source])  # pyrefly: ignore[missing-attribute]
     self.assertEqual(result[1].patches, [source])
 
   def test_split_on_patch_returns_unsplit_result_if_no_coord(self):
@@ -1493,11 +1493,11 @@ class PatchEmbeddingEndpointsTest(parameterized.TestCase):
     )
     endpoint = patch_embedding_endpoints.V2PatchEmbeddingEndpoint()
     request = endpoint.prepare_embedding_request(slide_embedding_source)
-    del request._embedding_request['patch_coordinates']  # pytype: disable=unsupported-operands
+    del request._embedding_request['patch_coordinates']  # pyrefly: ignore[unsupported-operation]
     old_val = patch_embedding_endpoints._MAX_VERTEX_AI_V1_REQUEST_SIZE_BYTES
     try:
       patch_embedding_endpoints._MAX_VERTEX_AI_V1_REQUEST_SIZE_BYTES = (
-          request.json_size_in_bytes - 1
+          request.json_size_in_bytes - 1  # pyrefly: ignore[bad-assignment]
       )
       result = request.split(endpoint, request.json_size_in_bytes - 1)
     finally:
@@ -1515,23 +1515,23 @@ class PatchEmbeddingEndpointsTest(parameterized.TestCase):
     request = endpoint.prepare_embedding_request(slide_embedding_source)
     del request._embedding_request[_EndpointJsonKeys.EXTENSIONS][
         _EndpointJsonKeys.EZ_WSI_STATE
-    ]  # pytype: disable=unsupported-operands
+    ]
     old_val = patch_embedding_endpoints._MAX_VERTEX_AI_V1_REQUEST_SIZE_BYTES
     try:
       patch_embedding_endpoints._MAX_VERTEX_AI_V1_REQUEST_SIZE_BYTES = (
-          request.json_size_in_bytes - 1
+          request.json_size_in_bytes - 1  # pyrefly: ignore[bad-assignment]
       )
       result = request.split(endpoint, request.json_size_in_bytes - 1)
     finally:
       patch_embedding_endpoints._MAX_VERTEX_AI_V1_REQUEST_SIZE_BYTES = old_val
     self.assertEqual(
-        result[0].json,  # pytype: disable=attribute-error
+        result[0].json,  # pyrefly: ignore[missing-attribute]
         '{"image_file_uri": "gs:///placeholder.png", "extensions":'
         ' {"require_patches_fully_in_source_image": "True",'
         ' "transform_imaging_to_icc_profile": "NONE"}, "patch_coordinates":'
         ' [{"x_origin": 0, "y_origin": 0, "width": 10, "height": 10}]}',
     )
-    self.assertEqual(result[0].slide_embedding_source.patches, [source])  # pytype: disable=attribute-error
+    self.assertEqual(result[0].slide_embedding_source.patches, [source])  # pyrefly: ignore[missing-attribute]
     self.assertEqual(result[1].patches, [source])
 
   def test_split_on_patch_raises_if_coord_and_patch_metadata_dont_match(self):
@@ -1547,7 +1547,7 @@ class PatchEmbeddingEndpointsTest(parameterized.TestCase):
     old_val = patch_embedding_endpoints._MAX_VERTEX_AI_V1_REQUEST_SIZE_BYTES
     try:
       patch_embedding_endpoints._MAX_VERTEX_AI_V1_REQUEST_SIZE_BYTES = (
-          request.json_size_in_bytes - 1
+          request.json_size_in_bytes - 1  # pyrefly: ignore[bad-assignment]
       )
       with self.assertRaisesRegex(
           ez_wsi_errors.InternalError,
@@ -1566,11 +1566,11 @@ class PatchEmbeddingEndpointsTest(parameterized.TestCase):
     )
     endpoint = patch_embedding_endpoints.V2PatchEmbeddingEndpoint()
     request = endpoint.prepare_embedding_request(slide_embedding_source)
-    del request._embedding_request[_EndpointJsonKeys.IMAGE_FILE_URI]  # pytype: disable=unsupported-operands
+    del request._embedding_request[_EndpointJsonKeys.IMAGE_FILE_URI]  # pyrefly: ignore[unsupported-operation]
     old_val = patch_embedding_endpoints._MAX_VERTEX_AI_V1_REQUEST_SIZE_BYTES
     try:
       patch_embedding_endpoints._MAX_VERTEX_AI_V1_REQUEST_SIZE_BYTES = (
-          request.json_size_in_bytes - 1
+          request.json_size_in_bytes - 1  # pyrefly: ignore[bad-assignment]
       )
       with self.assertRaisesRegex(
           ez_wsi_errors.InternalError, 'unidentified JSON'
@@ -1707,7 +1707,7 @@ class PatchEmbeddingEndpointsTest(parameterized.TestCase):
         'Endpoint returned an unexpected response.',
     ):
       patch_embedding_endpoints.V2PatchEmbeddingEndpoint().process_response(
-          [source], patch_embedding_endpoints._VertexModelResult(error)
+          [source], patch_embedding_endpoints._VertexModelResult(error)  # pyrefly: ignore[bad-argument-type]
       )
 
   @parameterized.parameters(range(3))
@@ -1726,14 +1726,14 @@ class PatchEmbeddingEndpointsTest(parameterized.TestCase):
     }]
     results = (
         patch_embedding_endpoints.V2PatchEmbeddingEndpoint().process_response(
-            [source], patch_embedding_endpoints._VertexModelResult(error)
+            [source], patch_embedding_endpoints._VertexModelResult(error)  # pyrefly: ignore[bad-argument-type]
         )
     )
     self.assertLen(results, patch_count)
     for result in results:
       with self.assertRaises(ez_wsi_errors.PatchEmbeddingEndpointError):
         _ = result.embedding
-      self.assertEqual(result.error.error_code, 'test_error')  # pytype: disable=attribute-error
+      self.assertEqual(result.error.error_code, 'test_error')  # pyrefly: ignore[missing-attribute]
 
   @parameterized.named_parameters([
       dict(
@@ -1866,7 +1866,7 @@ class PatchEmbeddingEndpointsTest(parameterized.TestCase):
           cache_lock,
           require_fully_in_source_image,
       )
-      request._slide_embedding_source = None
+      request._slide_embedding_source = None  # pyrefly: ignore[bad-assignment]
       with self.assertRaisesRegex(ValueError, 'Slide embedding source is None'):
         request.split(endpoint, 1000)
 

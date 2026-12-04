@@ -152,17 +152,15 @@ class InstanceFrameAccessor(Sequence[bytes]):
           return
       if self._basic_offset_table_offset > 8:
         # if dicom has basic offset table, use it.
-        # pytype: disable=module-attr
         if _PYDICOM_MAJOR_VERSION <= 2:
           fp = pydicom.filebase.DicomBytesIO(self._pixel_data)
-          fp.is_little_endian = ds.is_little_endian
+          fp.is_little_endian = ds.is_little_endian  # pyrefly: ignore[bad-argument-type]
           _, self._offset_table = pydicom.encaps.get_frame_offsets(fp)
         else:
-          self._offset_table = pydicom.encaps.parse_basic_offsets(
+          self._offset_table = pydicom.encaps.parse_basic_offsets(  # pyrefly: ignore[missing-attribute]
               self._pixel_data,
               endianness='<' if self._byte_order == 'little' else '>',
           )
-        # pytype: enable=module-attr
         if len(self._offset_table) == self._number_of_frames:
           return
       # derive encapsulated data offset table from pixel data.
@@ -191,7 +189,7 @@ class InstanceFrameAccessor(Sequence[bytes]):
     """Return the number of frames defined in the pixel data."""
     return self._number_of_frames
 
-  def __getitem__(self, frame_list_index: int) -> bytes:
+  def __getitem__(self, frame_list_index: int) -> bytes:  # pyrefly: ignore[bad-override]
     """Return the frame bytes encoded in DICOM pixel data."""
     if self._unencapsulated_step != 0:
       # if unencapsulated, offset is a multiple of frame size.
@@ -213,7 +211,7 @@ class InstanceFrameAccessor(Sequence[bytes]):
       # get length of frame data
       frame_length = int.from_bytes(
           self._pixel_data[start - 4 : start],
-          byteorder=self._byte_order,
+          byteorder=self._byte_order,  # pyrefly: ignore[bad-argument-type]
           signed=False,
       )
       # compute index of end frame data byte.
@@ -483,12 +481,12 @@ class InMemoryDicomSlideCache:
           f'{self._max_cache_frame_memory_lru_cache_size_bytes}.'
       )
       return False
-    self._dicom_instance_frame_bytes[f'ext:{key}'] = data
+    self._dicom_instance_frame_bytes[f'ext:{key}'] = data  # pyrefly: ignore[unsupported-operation]
     return True
 
   def get_cached_externally_acquired_bytes(self, key: str) -> Optional[bytes]:
     """Returns acquired bytes from cache or None if key not found."""
-    return self._dicom_instance_frame_bytes.get(f'ext:{key}')
+    return self._dicom_instance_frame_bytes.get(f'ext:{key}')  # pyrefly: ignore[bad-argument-type]
 
   def _init_dicom_instance_frame_bytes(
       self,
@@ -514,7 +512,7 @@ class InMemoryDicomSlideCache:
     except ValueError as exp:
       if (
           self.lru_caching_enabled
-          and len(frame_bytes)
+          and len(frame_bytes)  # pyrefly: ignore[unsupported-operation]
           > self._max_cache_frame_memory_lru_cache_size_bytes
       ):
         self._get_logger().warning(
@@ -1399,7 +1397,7 @@ class InMemoryDicomSlideCache:
         self._cache_stats.first_frame_number_read = min(
             frame_number, self._cache_stats.first_frame_number_read
         )
-        self._cache_stats.last_frame_number_read = max(
+        self._cache_stats.last_frame_number_read = max(  # pyrefly: ignore[bad-specialization]
             frame_number, self._cache_stats.last_frame_number_read
         )
 
@@ -1457,7 +1455,7 @@ class InMemoryDicomSlideCache:
           cachetools.LRUCache, self._dicom_instance_frame_bytes
       )
       cache_stats.frame_cache_memory_size_limit = cache_tools_lru.maxsize
-      cache_stats.current_frame_Cache_memory_size = cache_tools_lru.currsize
+      cache_stats.current_frame_Cache_memory_size = cache_tools_lru.currsize  # pyrefly: ignore[missing-attribute]
     cache_stats.system_memory = psutil.virtual_memory()
     return cache_stats
 

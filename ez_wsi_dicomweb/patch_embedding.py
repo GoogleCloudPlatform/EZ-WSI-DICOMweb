@@ -624,7 +624,7 @@ class PatchEmbeddingSequence(
     return self._patches[index]
 
   def get_embedding(self, index: int) -> np.ndarray:
-    return self.__getitem__(index).embedding  # pytype: disable=attribute-error
+    return self.__getitem__(index).embedding
 
   def __iter__(self) -> Iterator[patch_embedding_types.EmbeddingResult]:
     return generate_patch_embeddings(

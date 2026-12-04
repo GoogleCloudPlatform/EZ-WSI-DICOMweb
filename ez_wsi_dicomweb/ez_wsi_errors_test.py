@@ -28,7 +28,9 @@ class EZWsiErrorsTest(parameterized.TestCase):
     for _, cls in inspect.getmembers(
         sys.modules[ez_wsi_errors.__name__], inspect.isclass
     ):
-      self.assertTrue(issubclass(cls, ez_wsi_errors.EZWsiError))
+      # Filter out classes such as typing.Union
+      if getattr(cls, '__module__', None) == ez_wsi_errors.__name__:
+        self.assertTrue(issubclass(cls, ez_wsi_errors.EZWsiError))
 
 
 if __name__ == '__main__':

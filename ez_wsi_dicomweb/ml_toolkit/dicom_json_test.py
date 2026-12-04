@@ -71,7 +71,7 @@ class DicomJsonTest(parameterized.TestCase):
     dicom_json.Insert(dicom_dict, tags.SERIES_INSTANCE_UID, series_uid)
     bulkdata = dicom_json.DicomBulkData(
         uri='uri',
-        data=bytearray('image_array', encoding='utf8'),
+        data=bytearray('image_array', encoding='utf8'),  # pyrefly: ignore[bad-argument-type]
         content_type='type',
     )
     bulkdata_list = [bulkdata]

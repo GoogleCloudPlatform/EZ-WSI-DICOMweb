@@ -299,7 +299,7 @@ class PreparedVertexEmbeddingRequest(
         slide_embedding_source
     )
     instance._embedding_json = json_str
-    instance._embedding_request = None
+    instance._embedding_request = None  # pyrefly: ignore[bad-assignment]
     return instance
 
   @property
@@ -321,7 +321,7 @@ class PreparedVertexEmbeddingRequest(
   def finalize(self) -> None:
     if self._embedding_json is None:
       self._embedding_json = json.dumps(self._embedding_request)
-    self._embedding_request = None
+    self._embedding_request = None  # pyrefly: ignore[bad-assignment]
 
   def _non_splitable(
       self,
@@ -531,7 +531,7 @@ class AbstractPatchEmbeddingEndpoint(
 
   @property
   def request_embedding_return_type(self) -> Type[RequestResponseType]:
-    return RequestResponseType
+    return RequestResponseType  # pyrefly: ignore[bad-return]
 
   @abc.abstractmethod
   def process_response(
@@ -1119,7 +1119,7 @@ def _gen_v2_extensions(
       )
   }
   if image_dimensions is not None:
-    extension[EndpointJsonKeys.IMAGE_DIMENSIONS] = dataclasses.asdict(
+    extension[EndpointJsonKeys.IMAGE_DIMENSIONS] = dataclasses.asdict(  # pyrefly: ignore[unsupported-operation]
         image_dimensions
     )
   if icc_profile:
@@ -1127,7 +1127,7 @@ def _gen_v2_extensions(
         icc_profile.value
     )
   if ez_wsi_state:
-    extension[EndpointJsonKeys.EZ_WSI_STATE] = ez_wsi_state
+    extension[EndpointJsonKeys.EZ_WSI_STATE] = ez_wsi_state  # pyrefly: ignore[unsupported-operation]
   return extension
 
 
@@ -1208,7 +1208,7 @@ class PathFoundationsEmbeddingEndpoint(
             image_dimensions,
             self._icc_profile_normalization,
             patch.source.json_metadata_dict(
-                level_subset=required_levels,
+                level_subset=required_levels,  # pyrefly: ignore[bad-argument-type]
                 max_json_encoded_icc_profile_size=_MAX_DICOM_SLIDE_ICCPROFILE_METADATA_SIZE,
             ),
         ),
@@ -1223,7 +1223,7 @@ class PathFoundationsEmbeddingEndpoint(
         ],
     }
     if bearer_token:
-      request[EndpointJsonKeys.BEARER_TOKEN] = bearer_token
+      request[EndpointJsonKeys.BEARER_TOKEN] = bearer_token  # pyrefly: ignore[unsupported-operation]
     return request
 
   def _gcs_patch_embedding_request(
@@ -1530,7 +1530,7 @@ class MedSigLipEmbeddingEndpoint(AbstractVertexPatchEmbeddingEndpointBase):
             image_dimensions,
             self._icc_profile_normalization,
             patch.source.json_metadata_dict(
-                level_subset=required_levels,
+                level_subset=required_levels,  # pyrefly: ignore[bad-argument-type]
                 max_json_encoded_icc_profile_size=_MAX_DICOM_SLIDE_ICCPROFILE_METADATA_SIZE,
             ),
         ),
@@ -1804,7 +1804,7 @@ class MedSigLipEmbeddingEndpoint(AbstractVertexPatchEmbeddingEndpointBase):
         image_embedding, text_embedding
     )
     bias = self._model_bias if bias is None else bias
-    return cos_sim * math.exp(self.model_temperature) + bias
+    return cos_sim * math.exp(self.model_temperature) + bias  # pyrefly: ignore[unsupported-operation]
 
   def image_and_text_embedding_similarity_probability(
       self,
@@ -2059,7 +2059,7 @@ class LocalEndpoint(AbstractPatchEmbeddingEndpoint[np.ndarray]):
 
   def __setstate__(self, dct: MutableMapping[str, Any]) -> None:
     """Init class state from pickle serialization."""
-    self.__dict__ = dct
+    self.__dict__ = dct  # pyrefly: ignore[bad-assignment]
     if self._max_threads < 2:
       self._thread_pool = None
     else:

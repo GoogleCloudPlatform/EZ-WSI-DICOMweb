@@ -62,7 +62,7 @@ _JPEG_LOSSLESS_TRANSFER_SYNTAX = {
 
 
 def can_decompress_dicom_transfer_syntax(transfer_syntax: str) -> bool:
-  return transfer_syntax in (
+  return transfer_syntax in (  # pyrefly: ignore[unsupported-operation]
       supported_syntax.value for supported_syntax in DicomTransferSyntax
   )
 

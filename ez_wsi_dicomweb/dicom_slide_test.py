@@ -51,10 +51,10 @@ def _mock_dicom_ann_instance() -> pydicom.FileDataset:
   sop_class_uid = '1.2.840.10008.5.1.4.1.1.77.1.6'
   sop_instance_uid = '1.2.3.4.5'
   file_meta = pydicom.dataset.FileMetaDataset()
-  file_meta.TransferSyntaxUID = '1.2.840.10008.1.2.1'
-  file_meta.MediaStorageSOPClassUID = sop_class_uid
-  file_meta.MediaStorageSOPInstanceUID = sop_instance_uid
-  file_meta.ImplementationClassUID = '1.2.4'
+  file_meta.TransferSyntaxUID = '1.2.840.10008.1.2.1'  # pyrefly: ignore[bad-assignment]
+  file_meta.MediaStorageSOPClassUID = sop_class_uid  # pyrefly: ignore[bad-assignment]
+  file_meta.MediaStorageSOPInstanceUID = sop_instance_uid  # pyrefly: ignore[bad-assignment]
+  file_meta.ImplementationClassUID = '1.2.4'  # pyrefly: ignore[bad-assignment]
   mk_instance = pydicom.FileDataset(
       '', {}, file_meta=file_meta, preamble=b'\0' * 128
   )
@@ -102,14 +102,14 @@ def _init_test_slide_level_map(
         samples_per_pixel,
         8,
         7,
-        spacing_placeholder,
-        spacing_placeholder,
+        spacing_placeholder,  # pyrefly: ignore[bad-argument-type]
+        spacing_placeholder,  # pyrefly: ignore[bad-argument-type]
         frame_width,
         frame_height,
         frame_number_min,
-        frame_number_max,
-        instances,
-        transfer_syntax_uid,
+        frame_number_max,  # pyrefly: ignore[bad-argument-type]
+        instances,  # pyrefly: ignore[bad-argument-type]
+        transfer_syntax_uid,  # pyrefly: ignore[bad-argument-count]
     )
   else:
     for key, value in slide._level_map._level_map.items():
@@ -129,8 +129,8 @@ def _init_test_slide_level_map(
         new_map[key] = value
   count = 1
   updated_instances = collections.OrderedDict()
-  if new_map[1].instances is not None:  # pytype: disable=attribute-error
-    for key, instance in new_map[1].instances.items():  # pytype: disable=attribute-error
+  if new_map[1].instances is not None:
+    for key, instance in new_map[1].instances.items():
       if mock_path:
         dicom_object = dataclasses.replace(
             instance.dicom_object,
@@ -498,7 +498,7 @@ class DicomSlideTest(parameterized.TestCase):
     level = slide.get_level_by_pixel_spacing(slide.native_pixel_spacing)
     self.assertEqual(
         np.uint8,
-        level.pixel_format,
+        level.pixel_format,  # pyrefly: ignore[missing-attribute]
         'The pixel format is not correct.',
     )
 
@@ -509,9 +509,9 @@ class DicomSlideTest(parameterized.TestCase):
         enable_client_slide_frame_decompression=True,
     )
     level = slide.get_level_by_pixel_spacing(slide.native_pixel_spacing)
-    level = dataclasses.replace(level, bits_allocated=32)
+    level = dataclasses.replace(level, bits_allocated=32)  # pyrefly: ignore[bad-specialization]
     with self.assertRaises(ez_wsi_errors.UnsupportedPixelFormatError):
-      _ = level.pixel_format
+      _ = level.pixel_format  # pyrefly: ignore[missing-attribute]
 
   def test_get_native_level_with_valid_input(self):
     slide = dicom_slide.DicomSlide(
@@ -521,7 +521,7 @@ class DicomSlideTest(parameterized.TestCase):
     )
     level = dicom_slide._get_native_level(slide._level_map)
     self.assertEqual(
-        1, level.level_index, 'The index of the native level is incorrect.'
+        1, level.level_index, 'The index of the native level is incorrect.'  # pyrefly: ignore[missing-attribute]
     )
 
   def test_get_native_level_with_missing_min_level_returns_none(
@@ -532,7 +532,7 @@ class DicomSlideTest(parameterized.TestCase):
         self.dicom_series_path,
         enable_client_slide_frame_decompression=True,
     )
-    slide._level_map._level_map[slide._level_map.level_index_min] = None  # pytype: disable=unsupported-operands  # always-use-return-annotations
+    slide._level_map._level_map[slide._level_map.level_index_min] = None  # pyrefly: ignore[unsupported-operation]
     self.assertIsNone(dicom_slide._get_native_level(slide._level_map))
     slide._native_level = None
     with self.assertRaises(ez_wsi_errors.LevelNotFoundError):
@@ -716,7 +716,7 @@ class DicomSlideTest(parameterized.TestCase):
     level = (
         slide.get_closest_level_with_pixel_spacing_equal_or_less_than_target(ps)
     )
-    self.assertEqual((level.width, level.height), expected_dim)  # pytype: disable=attribute-error
+    self.assertEqual((level.width, level.height), expected_dim)  # pyrefly: ignore[missing-attribute]
 
   def test_get_closest_level_with_pixel_less_than_target_above_pyramuid(self):
     scale_factor = 0.01
@@ -770,7 +770,7 @@ class DicomSlideTest(parameterized.TestCase):
         base_ps.row_spacing_mm * scale_factor,
     )
     level = slide.get_closest_level_with_pixel_spacing_greater_than_target(ps)
-    self.assertEqual((level.width, level.height), expected_dim)  # pytype: disable=attribute-error
+    self.assertEqual((level.width, level.height), expected_dim)  # pyrefly: ignore[missing-attribute]
 
   def test_get_closest_level_with_pixel_spacing_greater_below_pyramid(self):
     scale_factor = 24896
@@ -813,7 +813,7 @@ class DicomSlideTest(parameterized.TestCase):
     )
     level = slide.get_instance_level(instance)
     self.assertEqual(
-        (level.width, level.height), expected  # pytype: disable=attribute-error
+        (level.width, level.height), expected  # pyrefly: ignore[missing-attribute]
     )
 
   def test_instance_level_not_found(self):
@@ -843,7 +843,7 @@ class DicomSlideTest(parameterized.TestCase):
       level = slide.get_level_by_pixel_spacing(
           pixel_spacing.PixelSpacing.FromMagnificationString(mag)
       )
-      slide.get_frame(level, frame_number)
+      slide.get_frame(level, frame_number)  # pyrefly: ignore[bad-argument-type]
 
   def test_get_frame_normal(self):
     self.mock_dwi.get_frame_image.return_value = b'abc123abc123'
@@ -866,7 +866,7 @@ class DicomSlideTest(parameterized.TestCase):
         level_1.transfer_syntax_uid,
     )
     level = slide.get_level_by_pixel_spacing(slide.native_pixel_spacing)
-    frame = slide.get_frame(level, 2)
+    frame = slide.get_frame(level, 2)  # pyrefly: ignore[bad-argument-type]
     self.assertIsNotNone(
         frame,
         (
@@ -952,7 +952,7 @@ class DicomSlideTest(parameterized.TestCase):
         )
         level = slide.get_level_by_pixel_spacing(slide.native_pixel_spacing)
         result = slide._get_frame_server_transcoding(
-            level, level.instances[0], 1  # pytype: disable=attribute-error
+            level, level.instances[0], 1  # pyrefly: ignore[bad-argument-type, missing-attribute]
         )
         self.assertEqual(
             mock_get_frame_from_cache.call_count,
@@ -983,22 +983,22 @@ class DicomSlideTest(parameterized.TestCase):
     level_1 = slide._level_map._level_map[1]
     _init_test_slide_level_map(
         slide,
-        level_1.width,  # pytype: disable=attribute-error
-        level_1.height,  # pytype: disable=attribute-error
+        level_1.width,
+        level_1.height,
         2,
         2,
-        level_1.frame_number_min,  # pytype: disable=attribute-error
-        level_1.frame_number_max,  # pytype: disable=attribute-error
-        level_1.samples_per_pixel,  # pytype: disable=attribute-error
+        level_1.frame_number_min,
+        level_1.frame_number_max,
+        level_1.samples_per_pixel,
         transfer_syntax_which_requires_server_side_decoding,
     )
     level = slide.get_level_by_pixel_spacing(slide.native_pixel_spacing)
-    frame_1 = slide.get_frame(level, 1)
-    frame_2 = slide.get_frame(level, 1)
+    frame_1 = slide.get_frame(level, 1)  # pyrefly: ignore[bad-argument-type]
+    frame_2 = slide.get_frame(level, 1)  # pyrefly: ignore[bad-argument-type]
     self.assertIsNotNone(frame_1)
     self.assertIsNotNone(frame_2)
     self.assertTrue(
-        np.array_equal(frame_1.image_np, frame_2.image_np),  # pytype: disable=attribute-error
+        np.array_equal(frame_1.image_np, frame_2.image_np),
         'Cached frame not equal to original frame.',
     )
     self.mock_dwi.get_frame_image.assert_called_once()
@@ -1042,16 +1042,16 @@ class DicomSlideTest(parameterized.TestCase):
           credential_factory.CredentialFactory()
       )
       level = slide.get_level_by_pixel_spacing(slide.native_pixel_spacing)
-      frame_1 = slide.get_frame(level, 1)
+      frame_1 = slide.get_frame(level, 1)  # pyrefly: ignore[bad-argument-type]
       self.assertEqual(
-          slide.slide_frame_cache.cache_stats.frame_cache_hit_count, 0
+          slide.slide_frame_cache.cache_stats.frame_cache_hit_count, 0  # pyrefly: ignore[missing-attribute]
       )
-      self.assertEqual(frame_1.image_np.tobytes(), test_frame_data)  # pytype: disable=attribute-error
-      frame_2 = slide.get_frame(level, 1)
+      self.assertEqual(frame_1.image_np.tobytes(), test_frame_data)  # pyrefly: ignore[missing-attribute]
+      frame_2 = slide.get_frame(level, 1)  # pyrefly: ignore[bad-argument-type]
       self.assertEqual(
-          slide.slide_frame_cache.cache_stats.frame_cache_hit_count, 1
+          slide.slide_frame_cache.cache_stats.frame_cache_hit_count, 1  # pyrefly: ignore[missing-attribute]
       )
-      self.assertEqual(frame_2.image_np.tobytes(), test_frame_data)  # pytype: disable=attribute-error
+      self.assertEqual(frame_2.image_np.tobytes(), test_frame_data)  # pyrefly: ignore[missing-attribute]
 
   def test_local_dicom_frame_retrieval(
       self,
@@ -1065,10 +1065,10 @@ class DicomSlideTest(parameterized.TestCase):
     )
     slide = self._get_local_dicom_slide(test_instance)
     level = slide.get_level_by_pixel_spacing(slide.native_pixel_spacing)
-    frame_1 = slide.get_frame(level, 1)
-    self.assertEqual(frame_1.image_np.tobytes(), test_frame_data)  # pytype: disable=attribute-error
-    frame_2 = slide.get_frame(level, 1)
-    self.assertEqual(frame_2.image_np.tobytes(), test_frame_data)  # pytype: disable=attribute-error
+    frame_1 = slide.get_frame(level, 1)  # pyrefly: ignore[bad-argument-type]
+    self.assertEqual(frame_1.image_np.tobytes(), test_frame_data)  # pyrefly: ignore[missing-attribute]
+    frame_2 = slide.get_frame(level, 1)  # pyrefly: ignore[bad-argument-type]
+    self.assertEqual(frame_2.image_np.tobytes(), test_frame_data)  # pyrefly: ignore[missing-attribute]
 
   @parameterized.named_parameters([
       dict(testcase_name='beyond_upper_left', x=-4, y=-4, width=4, height=4),
@@ -1094,7 +1094,7 @@ class DicomSlideTest(parameterized.TestCase):
     )
     with self.assertRaises(ez_wsi_errors.SectionOutOfImageBoundsError):
       level = slide.get_level_by_pixel_spacing(slide.native_pixel_spacing)
-      slide.get_patch(level, x, y, width, height).image_bytes()
+      slide.get_patch(level, x, y, width, height).image_bytes()  # pyrefly: ignore[bad-argument-type]
 
   @parameterized.named_parameters(
       dict(
@@ -1273,7 +1273,7 @@ class DicomSlideTest(parameterized.TestCase):
     )
     self.mock_dwi.get_frame_image.side_effect = _fake_get_frame_raw_image
     level = slide.get_level_by_pixel_spacing(slide.native_pixel_spacing)
-    patch = slide.get_patch(level, x, y, width, height)
+    patch = slide.get_patch(level, x, y, width, height)  # pyrefly: ignore[bad-argument-type]
     self.assertEqual(
         patch.pixel_spacing.pixel_spacing_mm,
         slide.native_pixel_spacing.pixel_spacing_mm,
@@ -1362,11 +1362,11 @@ class DicomSlideTest(parameterized.TestCase):
     }
     level = slide.get_level_by_pixel_spacing(slide.native_pixel_spacing)
     patch_list = [
-        slide.get_patch(level, x, y, width, height)
+        slide.get_patch(level, x, y, width, height)  # pyrefly: ignore[bad-argument-type]
         for x, y, width, height in patch_pos_dim_list
     ]
     instance_frame_map = slide.get_patch_bounds_dicom_instance_frame_numbers(
-        level,
+        level,  # pyrefly: ignore[bad-argument-type]
         [patch.patch_bounds for patch in patch_list],
     )
 
@@ -1400,9 +1400,9 @@ class DicomSlideTest(parameterized.TestCase):
     mock_dwi.get_frame_image = mock.MagicMock()
     mock_dwi.get_frame_image.side_effect = _fake_get_frame_raw_image
     level = slide.get_level_by_pixel_spacing(slide.native_pixel_spacing)
-    patch_list = [slide.get_patch(level, 0, 0, 8, 6)]
+    patch_list = [slide.get_patch(level, 0, 0, 8, 6)]  # pyrefly: ignore[bad-argument-type]
     instance_frame_map = slide.get_patch_bounds_dicom_instance_frame_numbers(
-        level,
+        level,  # pyrefly: ignore[bad-argument-type]
         [patch.patch_bounds for patch in patch_list],
     )
     expected = {
@@ -1601,7 +1601,7 @@ class DicomSlideTest(parameterized.TestCase):
     )
     self.mock_dwi.get_frame_image.side_effect = _fake_get_frame_raw_image
     level = slide.get_level_by_pixel_spacing(slide.native_pixel_spacing)
-    patch = slide.get_patch(level, x, y, width, height)
+    patch = slide.get_patch(level, x, y, width, height)  # pyrefly: ignore[bad-argument-type]
     self.assertEqual(
         patch.pixel_spacing.pixel_spacing_mm,
         slide.native_pixel_spacing.pixel_spacing_mm,
@@ -1641,7 +1641,7 @@ class DicomSlideTest(parameterized.TestCase):
     )
     self.mock_dwi.get_frame_image.side_effect = _fake_get_frame_raw_image
     image = slide.get_image(
-        slide.get_level_by_pixel_spacing(slide.native_pixel_spacing)
+        slide.get_level_by_pixel_spacing(slide.native_pixel_spacing)  # pyrefly: ignore[bad-argument-type]
     )
     self.assertEqual(
         image.pixel_spacing.pixel_spacing_mm,
@@ -1792,7 +1792,7 @@ class DicomSlideTest(parameterized.TestCase):
         slide, 6, 6, 2, 2, 1, 9, 1, '1.2.840.10008.1.2.1'
     )
     image = slide.get_image(
-        slide.get_level_by_pixel_spacing(slide.native_pixel_spacing)
+        slide.get_level_by_pixel_spacing(slide.native_pixel_spacing)  # pyrefly: ignore[bad-argument-type]
     )
     self.assertEqual(image.pixel_spacing, slide.native_pixel_spacing)
     self.assertEqual([image.width, image.height], [6, 6])
@@ -2068,7 +2068,7 @@ class DicomSlideTest(parameterized.TestCase):
         pixel_spacing.PixelSpacing.FromMagnificationString('10X')
     )
     patch = slide.get_patch(
-        level,
+        level,  # pyrefly: ignore[bad-argument-type]
         x=10,
         y=20,
         width=100,
@@ -2098,7 +2098,7 @@ class DicomSlideTest(parameterized.TestCase):
     expected_array = expected_array[y : y + height, x : x + width, :]
 
     level = slide.get_level_by_pixel_spacing(slide.native_pixel_spacing)
-    patch = slide.get_patch(level, x, y, width, height)
+    patch = slide.get_patch(level, x, y, width, height)  # pyrefly: ignore[bad-argument-type]
     self.assertEqual(
         patch.pixel_spacing.pixel_spacing_mm,
         slide.native_pixel_spacing.pixel_spacing_mm,
@@ -2145,7 +2145,7 @@ class DicomSlideTest(parameterized.TestCase):
         [13, 16, 17, 20, 15, 18, 19, 22], np.uint8
     ).reshape(height, width, 1)
     level = slide.get_level_by_pixel_spacing(slide.native_pixel_spacing)
-    patch = slide.get_patch(level, x, y, width, height)
+    patch = slide.get_patch(level, x, y, width, height)  # pyrefly: ignore[bad-argument-type]
     self.assertEqual(patch.pixel_spacing, slide.native_pixel_spacing)
     self.assertEqual(
         [patch.x, patch.y, patch.width, patch.height], [x, y, width, height]
@@ -2166,14 +2166,16 @@ class DicomSlideTest(parameterized.TestCase):
     self.assertLen(list(slide.levels), 10)
 
   def test_init_slide_levels_from_json(self):
+    instances = self.mock_dwi.get_instances.return_value
+    series_path = instances[0].path.GetSeriesPath()
     slide = dicom_slide.DicomSlide(
         self.mock_dwi,
-        self.dicom_series_path,
+        series_path,
         enable_client_slide_frame_decompression=True,
     )
     slide_json_init = dicom_slide.DicomSlide(
         self.mock_dwi,
-        self.dicom_series_path,
+        series_path,
         enable_client_slide_frame_decompression=True,
         json_metadata=slide.json_metadata(),
     )
@@ -2190,7 +2192,7 @@ class DicomSlideTest(parameterized.TestCase):
     )
     json_metadata = slide.json_metadata()
     metadata = json.loads(json_metadata)
-    metadata[dicom_slide._SLIDE_PATH] = dicom_path.Path(
+    metadata[dicom_slide._SLIDE_PATH] = dicom_path.Path(  # pyrefly: ignore[missing-attribute]
         'http://A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J'
     ).to_dict()
     with self.assertRaises(
@@ -2201,6 +2203,388 @@ class DicomSlideTest(parameterized.TestCase):
           self.dicom_series_path,
           enable_client_slide_frame_decompression=True,
           json_metadata=json.dumps(metadata),
+      )
+
+  @parameterized.named_parameters(
+      ('other_host', 'http://other/icc'),
+      ('dot_segment', '{series}/../x'),
+      ('encoded_dot_segment', '{series}/%2E%2E/x'),
+      ('double_encoded_dot_segment', '{series}/%252e%252e/x'),
+      ('malformed_escape_dot_segment', '{series}/%%32e%%32e/x'),
+      ('null_between_dots', '{series}/.%00./x'),
+      ('delete_between_dots', '{series}/.%7f./x'),
+      ('zero_width_space_between_dots', '{series}/.%e2%80%8b./x'),
+      ('invalid_utf8_between_dots', '{series}/.%80./x'),
+      ('overlong_utf8_dot_segment', '{series}/%c0%ae%c0%ae/x'),
+      ('backslash', '{series}/a\\b'),
+      ('encoded_backslash', '{series}/a%5Cb'),
+      ('fullwidth_backslash', '{series}/a\uff3cb'),
+      ('normalizes_to_space', '{series}/a\u00a8b'),
+      ('fullwidth_percent_dot_segment', '{series}/%ef%bc%852e%ef%bc%852e/x'),
+      ('added_userinfo', 'https://user@{series_no_scheme}/x'),
+      ('other_port', 'https://{series_other_port}/x'),
+      ('other_scheme', 'http://{series_no_scheme}/x'),
+      ('series_path_itself', '{series}'),
+      ('sibling_series', '{series}2/instances/1'),
+      ('fullwidth_dot_segment', '{series}/.\uff0e/x'),
+      ('one_dot_leader_dot_segment', '{series}/\u2024%2e/x'),
+      ('encoded_fullwidth_dot_segment', '{series}/%EF%BC%8E%EF%BC%8E/x'),
+      ('ellipsis', '{series}/\u2026/x'),
+      ('encoded_space', '{series}/a%20b'),
+      ('too_many_encoding_rounds', '{series}/a%' + '25' * 25 + '41'),
+      ('backslash_dot_segments', '{series}/a/..\\../../x'),
+      ('encoded_slash_dot_segments', '{series}/a%2fb/../../x'),
+      ('encoded_slash_encoded_dot_segments', '{series}/a%2fb/%2e%2e/%2e%2e/x'),
+      ('semicolon_dot_segments', '{series}/a/..;/..;/x'),
+      ('encoded_semicolon_dot_segment', '{series}/a/%2e%2e%3b/x'),
+      ('space', '{series}/a b'),
+      ('tab', '{series}/a\tb'),
+      ('encoded_backslash_dot_segments', '{series}/a%5cb/../../x'),
+      ('mixed_backslash_dot_segments', '{series}/a%5cb\\%2e%2e\\%2e%2e\\x'),
+      ('no_host', 'https:{series_no_scheme}/x'),
+      ('other_host_dot_segment', 'https://other/../{series_no_scheme}/x'),
+      ('fragment_dot_segment', '{store}/x#/../studies/{series_tail}/y'),
+      ('query_dot_segment', '{store}/x?/../studies/{series_tail}/y'),
+      ('encoded_fragment_dot_dot', '{store}/x%23/../studies/{series_tail}/y'),
+      ('encoded_fragment_encoded_dots', '{series}/x%23/%2e%2e/%2e%2e/y'),
+      ('encoded_query_encoded_dots', '{series}/x%3f/%2e%2e/%2e%2e/y'),
+      ('other_host_fragment', 'https://other#@{series_no_scheme}/x'),
+      ('malformed_ipv6_host', 'https://[::1/x'),
+      ('no_break_space', '{series}/a\u00a0b'),
+      ('line_separator', '{series}/a\u2028b'),
+      ('ideographic_space', '{series}/a\u3000b'),
+      ('encoded_surrogate', '{series}/a%ed%a0%80b'),
+      (
+          'instance_path_other_host',
+          dicom_path.FromString('http://other/studies/1/series/2').to_dict(),  # pyrefly: ignore[missing-attribute]
+          'path',
+      ),
+  )
+  def test_init_from_json_url_outside_slide_path_raises(
+      self, value, key='icc_profile_bulkdata_url'
+  ):
+    instances = self.mock_dwi.get_instances.return_value
+    series_path = instances[0].path.GetSeriesPath()
+    slide = dicom_slide.DicomSlide(
+        self.mock_dwi, series_path, enable_client_slide_frame_decompression=True
+    )
+    metadata = json.loads(slide.json_metadata())
+    level = next(iter(metadata[dicom_slide.LEVEL_MAP]['level_map'].values()))
+    if isinstance(value, str):
+      store, series_tail = str(series_path).split('/studies/')
+      value = value.format(
+          series=series_path,
+          series_no_scheme=str(series_path).split('://')[1],
+          series_other_port=str(series_path)
+          .split('://')[1]
+          .replace('/', ':444/', 1),
+          store=store,
+          series_tail=series_tail,
+      )
+    list(level['instances'].values())[-1]['dicom_object'][key] = value
+    with self.assertRaises(
+        ez_wsi_errors.SlidePathDoesNotMatchJsonMetadataError
+    ):
+      dicom_slide.DicomSlide(
+          self.mock_dwi,
+          series_path,
+          enable_client_slide_frame_decompression=True,
+          json_metadata=metadata,
+      )
+    with self.assertRaises(
+        ez_wsi_errors.SlidePathDoesNotMatchJsonMetadataError
+    ):
+      slide_level_map.UntiledImageMap.create_from_json(
+          {'untiled_image_map': {'1': level}}, series_path=series_path
+      )
+
+  def test_create_from_json_url_without_host_raises(self):
+    slide = dicom_slide.DicomSlide(
+        self.mock_dwi,
+        self.dicom_series_path,
+        enable_client_slide_frame_decompression=True,
+    )
+    metadata = json.loads(slide.json_metadata())
+    level_map = metadata[dicom_slide.LEVEL_MAP]
+    level_map['smallest_level_path']['base_address'] = 'https:///x'
+    for level in level_map['level_map'].values():
+      for instance in level['instances'].values():
+        instance['dicom_object']['path']['base_address'] = 'https:///x'
+    level = next(iter(level_map['level_map'].values()))
+    path = next(iter(level['instances'].values()))['dicom_object']['path']
+    path = dicom_path.Path.from_dict(path)  # pyrefly: ignore[missing-attribute]
+    with self.assertRaises(
+        ez_wsi_errors.SlidePathDoesNotMatchJsonMetadataError
+    ):
+      slide_level_map.UntiledImageMap.create_from_json(
+          {'untiled_image_map': {'1': level}}, series_path=path
+      )
+    with self.assertRaises(
+        ez_wsi_errors.SlidePathDoesNotMatchJsonMetadataError
+    ):
+      slide_level_map.SlideLevelMap.create_from_json(
+          level_map, series_path=path
+      )
+
+  def test_create_from_json_requires_series_path_keyword(self):
+    path = self.mock_dwi.get_instances.return_value[0].path
+    for cls in (slide_level_map.SlideLevelMap, slide_level_map.UntiledImageMap):
+      create_from_json = typing.cast(typing.Any, cls).create_from_json
+      with self.assertRaises(TypeError):
+        create_from_json({})
+      with self.assertRaises(TypeError):
+        create_from_json({}, 0.1, path)
+
+  def test_init_from_json_url_outside_slide_path_in_later_instance_raises(
+      self,
+  ):
+    instances = self.mock_dwi.get_instances.return_value
+    series_path = instances[0].path.GetSeriesPath()
+    slide = dicom_slide.DicomSlide(
+        self.mock_dwi, series_path, enable_client_slide_frame_decompression=True
+    )
+    metadata = json.loads(slide.json_metadata())
+    level = next(
+        level
+        for level in metadata[dicom_slide.LEVEL_MAP]['level_map'].values()
+        if len(level['instances']) > 1
+    )
+    list(level['instances'].values())[-1]['dicom_object'][
+        'icc_profile_bulkdata_url'
+    ] = 'http://other/icc'
+    with self.assertRaises(
+        ez_wsi_errors.SlidePathDoesNotMatchJsonMetadataError
+    ):
+      dicom_slide.DicomSlide(
+          self.mock_dwi,
+          series_path,
+          enable_client_slide_frame_decompression=True,
+          json_metadata=metadata,
+      )
+
+  @parameterized.named_parameters(
+      ('instance_dot_segment', 'instance', '..'),
+      ('instance_encoded_dot_segment', 'instance', '%2e%2e'),
+      ('instance_backslash', 'instance', 'a\\b'),
+      ('smallest_level_dot_segment', 'smallest_level', '..'),
+      ('smallest_level_encoded_dot_segment', 'smallest_level', '%2e%2e'),
+  )
+  def test_init_from_json_instance_uid_not_supported_raises(self, target, uid):
+    instances = self.mock_dwi.get_instances.return_value
+    series_path = instances[0].path.GetSeriesPath()
+    slide = dicom_slide.DicomSlide(
+        self.mock_dwi, series_path, enable_client_slide_frame_decompression=True
+    )
+    metadata = json.loads(slide.json_metadata())
+    level_map = metadata[dicom_slide.LEVEL_MAP]
+    if target == 'instance':
+      level = next(iter(level_map['level_map'].values()))
+      path = next(iter(level['instances'].values()))['dicom_object']['path']
+    else:
+      path = level_map['smallest_level_path']
+    path['instance_uid'] = uid
+    with self.assertRaisesRegex(
+        ez_wsi_errors.SlidePathDoesNotMatchJsonMetadataError, 'not supported'
+    ):
+      dicom_slide.DicomSlide(
+          self.mock_dwi,
+          series_path,
+          enable_client_slide_frame_decompression=True,
+          json_metadata=metadata,
+      )
+
+  @parameterized.named_parameters(
+      ('plain', '/instances/1/bulkdata'),
+      ('query_and_fragment', '/instances/1/bulkdata?a=b#c'),
+      ('encoded_slash_and_letter', '/instances/1/a%2Fb%41'),
+      (
+          'semicolons',
+          '/instances/1/a;b%3Bc?accept=multipart/related;type=x',
+      ),
+      ('single_fullwidth_dot_and_non_ascii', '/instances/1/a\uff0eb\u00e9'),
+      ('max_encoding_rounds', '/instances/1/a%' + '25' * 24 + '41'),
+  )
+  def test_init_from_json_url_inside_slide_path_succeeds(self, suffix):
+    instances = self.mock_dwi.get_instances.return_value
+    series_path = instances[0].path.GetSeriesPath()
+    slide = dicom_slide.DicomSlide(
+        self.mock_dwi, series_path, enable_client_slide_frame_decompression=True
+    )
+    metadata = json.loads(slide.json_metadata())
+    level = next(iter(metadata[dicom_slide.LEVEL_MAP]['level_map'].values()))
+    list(level['instances'].values())[-1]['dicom_object'][
+        'icc_profile_bulkdata_url'
+    ] = f'{series_path}{suffix}'
+    slide = dicom_slide.DicomSlide(
+        self.mock_dwi,
+        series_path,
+        enable_client_slide_frame_decompression=True,
+        json_metadata=metadata,
+    )
+    self.assertLen(list(slide.levels), 10)
+
+  @parameterized.named_parameters(
+      ('outside_slide_path', 'http://other/icc', 'outside of the slide path'),
+      ('not_supported', '{series}/../x', 'not supported'),
+  )
+  def test_init_from_json_url_error_message(self, url, expected_message):
+    instances = self.mock_dwi.get_instances.return_value
+    series_path = instances[0].path.GetSeriesPath()
+    slide = dicom_slide.DicomSlide(
+        self.mock_dwi, series_path, enable_client_slide_frame_decompression=True
+    )
+    metadata = json.loads(slide.json_metadata())
+    level = next(iter(metadata[dicom_slide.LEVEL_MAP]['level_map'].values()))
+    list(level['instances'].values())[-1]['dicom_object'][
+        'icc_profile_bulkdata_url'
+    ] = url.format(series=series_path)
+    with self.assertRaisesRegex(
+        ez_wsi_errors.SlidePathDoesNotMatchJsonMetadataError, expected_message
+    ):
+      dicom_slide.DicomSlide(
+          self.mock_dwi,
+          series_path,
+          enable_client_slide_frame_decompression=True,
+          json_metadata=metadata,
+      )
+
+  @parameterized.named_parameters(
+      ('default_port', 'https://a.test', 'https://a.test:443', True),
+      ('default_port_on_series', 'https://a.test:443', 'https://a.test', True),
+      ('port_leading_zero', 'https://a.test', 'https://a.test:0443', True),
+      ('empty_port', 'https://a.test', 'https://a.test:', True),
+      ('http_default_port', 'http://a.test', 'http://a.test:80', True),
+      ('same_port', 'https://a.test:8080', 'https://a.test:8080', True),
+      ('ipv6_default_port', 'https://[::1]', 'https://[::1]:443', True),
+      ('two_ports', 'https://a.test:8080', 'https://a.test:8080:443', False),
+      ('other_scheme_port', 'https://a.test', 'https://a.test:80', False),
+      ('port_out_of_range', 'https://a.test', 'https://a.test:99999', False),
+      ('port_not_a_number', 'https://a.test', 'https://a.test:x', False),
+      ('port_missing_on_url', 'https://a.test:8080', 'https://a.test', False),
+      ('user_info', 'https://u:p@a.test', 'https://u:p@a.test:443', True),
+      ('other_user_info', 'https://u:p@a.test', 'https://x:p@a.test', False),
+      ('user_info_missing', 'https://u:p@a.test', 'https://a.test', False),
+      ('user_info_added', 'https://a.test', 'https://u:p@a.test', False),
+  )
+  def test_create_from_json_url_origin(self, series_base, url_base, valid):
+    slide = dicom_slide.DicomSlide(
+        self.mock_dwi,
+        self.dicom_series_path,
+        enable_client_slide_frame_decompression=True,
+    )
+    metadata = json.loads(slide.json_metadata())
+    level = next(iter(metadata[dicom_slide.LEVEL_MAP]['level_map'].values()))
+    dicom_objects = [i['dicom_object'] for i in level['instances'].values()]
+    for dicom_object in dicom_objects:
+      dicom_object['path']['base_address'] = series_base
+    path = dicom_path.Path.from_dict(dicom_objects[0]['path'])  # pyrefly: ignore[missing-attribute]
+    series_url = str(path.GetSeriesPath())
+    self.assertStartsWith(series_url, f'{series_base}/')
+    dicom_objects[0][
+        'icc_profile_bulkdata_url'
+    ] = f'{url_base}{series_url[len(series_base):]}/instances/1/bulkdata'
+    json_map = {'untiled_image_map': {'1': level}}
+    if valid:
+      image_map = slide_level_map.UntiledImageMap.create_from_json(
+          json_map, series_path=path
+      )
+      self.assertLen(image_map.untiled_image_map, 1)
+    else:
+      with self.assertRaisesRegex(
+          ez_wsi_errors.SlidePathDoesNotMatchJsonMetadataError,
+          'outside of the slide path',
+      ):
+        slide_level_map.UntiledImageMap.create_from_json(
+            json_map, series_path=path
+        )
+
+  def test_init_from_json_url_origin_ignores_case_and_default_port(self):
+    instances = self.mock_dwi.get_instances.return_value
+    series_path = instances[0].path.GetSeriesPath()
+    slide = dicom_slide.DicomSlide(
+        self.mock_dwi, series_path, enable_client_slide_frame_decompression=True
+    )
+    metadata = json.loads(slide.json_metadata())
+    level = next(iter(metadata[dicom_slide.LEVEL_MAP]['level_map'].values()))
+    url = f'{series_path}/instances/1/bulkdata'.replace(
+        'https://healthcare.googleapis.com',
+        'HTTPS://Healthcare.GoogleAPIs.com:443',
+    )
+    self.assertNotIn(str(series_path), url)
+    list(level['instances'].values())[-1]['dicom_object'][
+        'icc_profile_bulkdata_url'
+    ] = url
+    slide = dicom_slide.DicomSlide(
+        self.mock_dwi,
+        series_path,
+        enable_client_slide_frame_decompression=True,
+        json_metadata=metadata,
+    )
+    self.assertLen(list(slide.levels), 10)
+
+  def test_create_level_map_from_json_validates_path_type(self):
+    instance_path = self.mock_dwi.get_instances.return_value[0].path
+    slide = dicom_slide.DicomSlide(
+        self.mock_dwi,
+        instance_path,
+        enable_client_slide_frame_decompression=True,
+    )
+    level_map = slide.json_metadata_dict()[dicom_slide.LEVEL_MAP]
+    self.assertLen(
+        slide_level_map.SlideLevelMap.create_from_json(
+            level_map, series_path=instance_path
+        ).level_map,
+        10,
+    )
+    for path in (instance_path.GetStudyPath(), instance_path.GetStorePath()):
+      with self.assertRaises(ez_wsi_errors.DicomPathError):
+        slide_level_map.SlideLevelMap.create_from_json(
+            level_map, series_path=path
+        )
+      with self.assertRaises(ez_wsi_errors.DicomPathError):
+        slide_level_map.UntiledImageMap.create_from_json(
+            {'untiled_image_map': {}}, series_path=path
+        )
+
+  @parameterized.named_parameters(
+      ('smallest_level_path', 'smallest_level_path'),
+      ('label', 'LABEL'),
+      ('thumbnail', 'THUMBNAIL'),
+      ('overview', 'OVERVIEW'),
+      ('label_bulkdata_url', 'LABEL', 'icc_profile_bulkdata_url'),
+      ('thumbnail_bulkdata_url', 'THUMBNAIL', 'icc_profile_bulkdata_url'),
+      ('overview_bulkdata_url', 'OVERVIEW', 'icc_profile_bulkdata_url'),
+  )
+  def test_init_from_json_ancillary_path_outside_slide_path_raises(
+      self, key, field='path'
+  ):
+    instances = self.mock_dwi.get_instances.return_value
+    series_path = instances[0].path.GetSeriesPath()
+    slide = dicom_slide.DicomSlide(
+        self.mock_dwi, series_path, enable_client_slide_frame_decompression=True
+    )
+    metadata = json.loads(slide.json_metadata())
+    level_map = metadata[dicom_slide.LEVEL_MAP]
+    other_path = dicom_path.FromString(
+        'http://other/studies/1/series/2/instances/3'
+    )
+    other_path = other_path.to_dict()  # pyrefly: ignore[missing-attribute]
+    if key == 'smallest_level_path':
+      level_map[key] = other_path
+    else:
+      level = copy.deepcopy(next(iter(level_map['level_map'].values())))
+      list(level['instances'].values())[-1]['dicom_object'][field] = (
+          other_path if field == 'path' else 'http://other/icc'
+      )
+      level_map['label_overview_thumbnail_images'] = {key: level}
+    with self.assertRaises(
+        ez_wsi_errors.SlidePathDoesNotMatchJsonMetadataError
+    ):
+      dicom_slide.DicomSlide(
+          self.mock_dwi,
+          series_path,
+          enable_client_slide_frame_decompression=True,
+          json_metadata=metadata,
       )
 
   def test_init_slide_levels_from_empty_json_metadata_succeeds(self):
@@ -2646,7 +3030,7 @@ class DicomSlideTest(parameterized.TestCase):
           enable_client_slide_frame_decompression=True,
       )
       patch_1 = slide.get_image(
-          slide.get_level_by_pixel_spacing(slide.native_pixel_spacing)
+          slide.get_level_by_pixel_spacing(slide.native_pixel_spacing)  # pyrefly: ignore[bad-argument-type]
       ).image_bytes()
       patch_1_expected = cv2.resize(
           patch_1,
@@ -2690,7 +3074,7 @@ class DicomSlideTest(parameterized.TestCase):
     )
     slide = self._get_local_dicom_slide(dcm)
     patch_1 = slide.get_image(
-        slide.get_level_by_pixel_spacing(slide.native_pixel_spacing)
+        slide.get_level_by_pixel_spacing(slide.native_pixel_spacing)  # pyrefly: ignore[bad-argument-type]
     ).image_bytes()
     patch_1_expected = cv2.resize(
         patch_1,
@@ -2752,7 +3136,7 @@ class DicomSlideTest(parameterized.TestCase):
           enable_client_slide_frame_decompression=True,
       )
       patch_1 = slide.get_image(
-          slide.get_level_by_pixel_spacing(slide.native_pixel_spacing)
+          slide.get_level_by_pixel_spacing(slide.native_pixel_spacing)  # pyrefly: ignore[bad-argument-type]
       ).image_bytes()
       patch_1_expected = cv2.resize(
           patch_1,
@@ -2787,7 +3171,7 @@ class DicomSlideTest(parameterized.TestCase):
     )
     slide = self._get_local_dicom_slide(dcm)
     patch_1 = slide.get_image(
-        slide.get_level_by_pixel_spacing(slide.native_pixel_spacing)
+        slide.get_level_by_pixel_spacing(slide.native_pixel_spacing)  # pyrefly: ignore[bad-argument-type]
     ).image_bytes()
     patch_1_expected = cv2.resize(
         patch_1,
@@ -2839,7 +3223,7 @@ class DicomSlideTest(parameterized.TestCase):
           enable_client_slide_frame_decompression=True,
       )
       patch_1 = slide.get_image(
-          slide.get_level_by_pixel_spacing(slide.native_pixel_spacing)
+          slide.get_level_by_pixel_spacing(slide.native_pixel_spacing)  # pyrefly: ignore[bad-argument-type]
       ).image_bytes()
       patch_1_expected = cv2.resize(
           patch_1,
@@ -2871,7 +3255,7 @@ class DicomSlideTest(parameterized.TestCase):
     )
     slide = self._get_local_dicom_slide(dcm)
     patch_1 = slide.get_image(
-        slide.get_level_by_pixel_spacing(slide.native_pixel_spacing)
+        slide.get_level_by_pixel_spacing(slide.native_pixel_spacing)  # pyrefly: ignore[bad-argument-type]
     ).image_bytes()
     patch_1_expected = cv2.resize(
         patch_1,
@@ -2921,7 +3305,7 @@ class DicomSlideTest(parameterized.TestCase):
           enable_client_slide_frame_decompression=True,
       )
       patch_1 = slide.get_image(
-          slide.get_level_by_pixel_spacing(slide.native_pixel_spacing)
+          slide.get_level_by_pixel_spacing(slide.native_pixel_spacing)  # pyrefly: ignore[bad-argument-type]
       ).image_bytes()
       patch_1_expected = cv2.resize(
           patch_1,
@@ -2953,7 +3337,7 @@ class DicomSlideTest(parameterized.TestCase):
     )
     slide = self._get_local_dicom_slide(dcm)
     patch_1 = slide.get_image(
-        slide.get_level_by_pixel_spacing(slide.native_pixel_spacing)
+        slide.get_level_by_pixel_spacing(slide.native_pixel_spacing)  # pyrefly: ignore[bad-argument-type]
     ).image_bytes()
     patch_1_expected = cv2.resize(
         patch_1,
@@ -3159,7 +3543,7 @@ class DicomSlideTest(parameterized.TestCase):
       )
       self.assertEqual(
           dl.height, int(slide.native_level.height / height_scale_factor)
-      )  # pytype: disable=attribute-error
+      )
 
   @parameterized.named_parameters([
       dict(
@@ -3201,7 +3585,7 @@ class DicomSlideTest(parameterized.TestCase):
     )
     self.assertEqual(
         dl.height, int(slide.native_level.height / height_scale_factor)
-    )  # pytype: disable=attribute-error
+    )
 
   def test_upsample_level(self):
     scale_factor = 0.5
@@ -3234,7 +3618,7 @@ class DicomSlideTest(parameterized.TestCase):
       dl = slide_level_map.ResizedLevel(slide.native_level, resize_level_dim)
       self.assertIs(dl.source_level, slide.native_level)
       self.assertEqual(dl.width, int(slide.native_level.width / scale_factor))
-      self.assertEqual(dl.height, int(slide.native_level.height / scale_factor))  # pytype: disable=attribute-error
+      self.assertEqual(dl.height, int(slide.native_level.height / scale_factor))
 
   def test_local_dicom_upsample_level(self):
     scale_factor = 0.5
@@ -3249,7 +3633,7 @@ class DicomSlideTest(parameterized.TestCase):
     dl = slide_level_map.ResizedLevel(slide.native_level, resize_level_dim)
     self.assertIs(dl.source_level, slide.native_level)
     self.assertEqual(dl.width, int(slide.native_level.width / scale_factor))
-    self.assertEqual(dl.height, int(slide.native_level.height / scale_factor))  # pytype: disable=attribute-error
+    self.assertEqual(dl.height, int(slide.native_level.height / scale_factor))
 
   def test_find_annotation_instances(self):
     dicom_store_path = (
@@ -3361,7 +3745,7 @@ class DicomSlideTest(parameterized.TestCase):
       self.assertLen(list(image.all_levels), 1)
       self.assertEqual(list(image.all_levels), list(image.levels))
       self.assertEqual(
-          image.get_image(image.get_level_by_index('1.2.3.4.5'))
+          image.get_image(image.get_level_by_index('1.2.3.4.5'))  # pyrefly: ignore[bad-argument-type]
           .image_bytes()
           .tobytes(),
           b'abc123abc123',
@@ -3394,6 +3778,79 @@ class DicomSlideTest(parameterized.TestCase):
         json_metadata=metadata,
     )
     self.assertEqual(image_loaded_from_metadata, image_loaded_from_dicom_store)
+
+  def test_init_slide_microscopy_image_from_metadata_validates_series(self):
+    dicom_store_path = (
+        f'{dicom_test_utils.DEFAULT_DICOMWEB_BASE_URL}/'
+        f'{dicom_test_utils.TEST_STORE_PATH}/dicomWeb'
+    )
+    test_instance = dicom_test_utils.create_test_dicom_instance(
+        '1.2.3',
+        '1.2.3.4',
+        '1.2.3.4.5',
+        sop_class_uid=slide_level_map.VL_MIROSCOPIC_IMAGE_SOP_CLASS_UID,
+    )
+    series_path = dicom_path.FromString(
+        f'{dicom_test_utils.TEST_STORE_PATH}/dicomWeb'
+        '/studies/1.2.3/series/1.2.3.4'
+    )
+    dwi = dicom_web_interface.DicomWebInterface(
+        credential_factory.CredentialFactory()
+    )
+    with dicom_store_mock.MockDicomStores(dicom_store_path) as mock_store:
+      mock_store[dicom_store_path].add_instance(test_instance)
+      image = dicom_slide.DicomMicroscopeImage(dwi, series_path)
+    metadata = dict(image.json_metadata_dict())
+    instance_path = dicom_path.FromPath(series_path, instance_uid='1.2.3.4.5')
+    metadata[dicom_slide._SLIDE_PATH] = instance_path.to_dict()  # pyrefly: ignore[missing-attribute]
+    image = dicom_slide.DicomMicroscopeImage(
+        dwi, instance_path, json_metadata=metadata
+    )
+    self.assertLen(list(image.levels), 1)
+    other_metadata = json.loads(json.dumps(metadata))
+    level = next(
+        iter(
+            other_metadata[dicom_slide.UNTILED_MICROSCOPE_IMAGE_MAP][
+                'untiled_image_map'
+            ].values()
+        )
+    )
+    next(iter(level['instances'].values()))['dicom_object'][
+        'icc_profile_bulkdata_url'
+    ] = 'http://other/icc'
+    with self.assertRaises(
+        ez_wsi_errors.SlidePathDoesNotMatchJsonMetadataError
+    ):
+      dicom_slide.DicomMicroscopeImage(
+          dwi, instance_path, json_metadata=other_metadata
+      )
+    with self.assertRaises(
+        ez_wsi_errors.SlidePathDoesNotMatchJsonMetadataError
+    ):
+      dicom_slide.DicomMicroscopeSeries(
+          dwi, instance_path, json_metadata=other_metadata
+      )
+    other_metadata = json.loads(json.dumps(metadata))
+    level = next(
+        iter(
+            other_metadata[dicom_slide.UNTILED_MICROSCOPE_IMAGE_MAP][
+                'untiled_image_map'
+            ].values()
+        )
+    )
+    next(iter(level['instances'].values()))['dicom_object']['path'][
+        'base_address'
+    ] = 'https://other.test'
+    with self.assertRaises(
+        ez_wsi_errors.SlidePathDoesNotMatchJsonMetadataError
+    ):
+      dicom_slide.DicomMicroscopeImage(
+          dwi, instance_path, json_metadata=other_metadata
+      )
+    for path in (series_path.GetStudyPath(), series_path.GetStorePath()):
+      metadata[dicom_slide._SLIDE_PATH] = path.to_dict()  # pyrefly: ignore[missing-attribute]
+      with self.assertRaises(ez_wsi_errors.DicomPathError):
+        dicom_slide.DicomMicroscopeImage(dwi, path, json_metadata=metadata)
 
   @parameterized.parameters(slide_level_map.UNTILED_IMAGE_SOP_CLASS_UID)
   def test_init_slide_microscopy_image_from_series(self, sop_class_uid):
@@ -3585,7 +4042,7 @@ class DicomSlideTest(parameterized.TestCase):
       )
       self.assertEqual(
           image.get_level_icc_profile_bytes(
-              image.get_level_by_index('1.2.3.4.5')
+              image.get_level_by_index('1.2.3.4.5')  # pyrefly: ignore[bad-argument-type]
           ),
           b'abc123abc123',
       )
@@ -3612,7 +4069,7 @@ class DicomSlideTest(parameterized.TestCase):
       )
       self.assertEqual(
           image.get_level_icc_profile_bytes(
-              image.get_level_by_index('1.2.3.4.5')
+              image.get_level_by_index('1.2.3.4.5')  # pyrefly: ignore[bad-argument-type]
           ),
           b'',
       )
@@ -3868,7 +4325,7 @@ class DicomSlideTest(parameterized.TestCase):
           dicom_path.FromString(series_path),
       )
       patch = ds.get_patch(ds.native_level, 5, 5, 100, 100)
-      ds.preload_patches_in_frame_cache(patch)
+      ds.preload_patches_in_frame_cache(patch)  # pyrefly: ignore[bad-argument-type]
       self.assertIsNone(ds.slide_frame_cache, patch)
 
   def test_loading_patch_into_level_into_cache(self):
@@ -3889,7 +4346,7 @@ class DicomSlideTest(parameterized.TestCase):
       )
       fc = ds.init_slide_frame_cache()
       patch = ds.get_patch(ds.native_level, 5, 5, 100, 100)
-      ds.preload_patches_in_frame_cache(patch)
+      ds.preload_patches_in_frame_cache(patch)  # pyrefly: ignore[bad-argument-type]
       self.assertEqual(fc.cache_stats.number_of_dicom_instances_read, 0)
       self.assertEqual(
           fc.cache_stats.number_of_frames_read_in_dicom_instances, 0
@@ -3925,7 +4382,7 @@ class DicomSlideTest(parameterized.TestCase):
       fc = ds.init_slide_frame_cache()
       patch_list = [ds.get_patch(level, 5, 5, 100, 100) for level in ds.levels]
       self.assertLen(patch_list, 2)
-      ds.preload_patches_in_frame_cache(patch_list)
+      ds.preload_patches_in_frame_cache(patch_list)  # pyrefly: ignore[bad-argument-type]
       self.assertEqual(fc.cache_stats.number_of_dicom_instances_read, 0)
       self.assertEqual(
           fc.cache_stats.number_of_frames_read_in_dicom_instances, 0
@@ -4001,7 +4458,7 @@ class DicomSlideTest(parameterized.TestCase):
       )
       with self.assertRaises(ez_wsi_errors.LevelNotFoundError):
         ds_1.preload_patches_in_frame_cache(
-            ds_2.get_patch(ds_2.native_level, 0, 0, 10, 10)
+            ds_2.get_patch(ds_2.native_level, 0, 0, 10, 10)  # pyrefly: ignore[bad-argument-type]
         )
 
   def test_loading_patches_from_different_path_than_dicom_slide_raises(self):
@@ -4035,7 +4492,7 @@ class DicomSlideTest(parameterized.TestCase):
           dicom_path.FromString(series_2_path),
       )
       with self.assertRaises(ez_wsi_errors.LevelNotFoundError):
-        ds_1.preload_patches_in_frame_cache([
+        ds_1.preload_patches_in_frame_cache([  # pyrefly: ignore[bad-argument-type]
             ds_2.get_patch(ds_2.native_level, 0, 0, 10, 10),
             ds_1.get_patch(ds_1.native_level, 0, 0, 10, 10),
         ])

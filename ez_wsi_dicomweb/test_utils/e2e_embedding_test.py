@@ -142,7 +142,7 @@ def main(unused_argv: Sequence[str]) -> None:
   logging.info('Using V2 endpoint')
   endpoint = patch_embedding_endpoints.V2PatchEmbeddingEndpoint(
       icc_profile_normalization=ICC_PROFILE_FLAG.value,
-      **_endpoint_flag_configuration()
+      **_endpoint_flag_configuration()  # pyrefly: ignore[bad-argument-type]
   )
 
   # Connect to DICOM Slide; retrieves slide metadata; pixel data not retrieved.
@@ -169,7 +169,7 @@ def main(unused_argv: Sequence[str]) -> None:
     # Perform one request, to warm up embedding model before averging time.
     for i in range(count + 1):
       patches = _create_patch_iterator(
-          endpoint, ds, level, number_of_embeddings
+          endpoint, ds, level, number_of_embeddings  # pyrefly: ignore[bad-argument-type]
       )
       start_time = time.time()
       # Request embeddings for patches; transform to iterator to list to

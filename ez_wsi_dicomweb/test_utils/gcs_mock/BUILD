@@ -25,6 +25,7 @@ package(
 py_library(
     name = "gcs_mock",
     srcs = ["gcs_mock.py"],
+    type_checking = True,
     deps = [
         "//ez_wsi_dicomweb/test_utils/gcs_mock/gcs_mock_lib:blob_mock",
         "//ez_wsi_dicomweb/test_utils/gcs_mock/gcs_mock_lib:bucket_mock",
@@ -38,6 +39,7 @@ py_library(
 py_test(
     name = "gcs_mock_test",
     srcs = ["gcs_mock_test.py"],
+    type_checking = True,
     deps = [
         ":gcs_mock",
     ],

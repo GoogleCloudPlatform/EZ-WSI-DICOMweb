@@ -27,6 +27,8 @@ import math
 import threading
 import typing
 from typing import Any, Collection, Dict, Iterator, List, Mapping, MutableMapping, Optional, Tuple, Union
+import unicodedata
+import urllib.parse
 
 import cachetools
 import dataclasses_json
@@ -67,6 +69,7 @@ _THUMBNAIL = 'THUMBNAIL'
 _LABEL = 'LABEL'
 _OVERVIEW = 'OVERVIEW'
 _LABEL_OVERVIEW_THUMBNAIL_LEVEL_SET = frozenset([_THUMBNAIL, _LABEL, _OVERVIEW])
+_MAX_URL_DECODE_ROUNDS = 25
 LevelIndexType = Union[str, int]
 
 
@@ -314,7 +317,7 @@ class Level:
     """
     bytes_per_sample = math.ceil(self.bits_allocated / 8)
     if bytes_per_sample == 1:
-      return np.uint8  # pytype: disable=bad-return-type  # numpy-scalars
+      return np.uint8  # pyrefly: ignore[bad-return]
     else:
       raise ez_wsi_errors.UnsupportedPixelFormatError(
           f'Pixel format not supported. BITS_ALLOCATED = {self.bits_allocated}'
@@ -647,14 +650,14 @@ class _LabelOverviewThumbnailImages:
       if level_dict is None:
         continue
       _LabelOverviewThumbnailImages._add_level(
-          images, image_type, Level.from_dict(level_dict)
+          images, image_type, Level.from_dict(level_dict)  # pyrefly: ignore[missing-attribute]
       )
     return images
 
   def to_dict(self) -> Mapping[str, Any]:
     """Returns dict representation of _LabelOverviewThumbnailImages."""
     return {
-        key: val.to_dict()
+        key: val.to_dict()  # pyrefly: ignore[missing-attribute]
         for key, val in self._get_key_val_map().items()
         if val is not None
     }
@@ -823,10 +826,10 @@ def _get_pixel_spacing(
         tags.SHARED_FUNCTIONAL_GROUP_SEQUENCE
     )
     pixel_measure_sequence = dicom_json.GetList(
-        shared_functional_groups[0], tags.PIXEL_MEASURES_SEQUENCE
+        shared_functional_groups[0], tags.PIXEL_MEASURES_SEQUENCE  # pyrefly: ignore[unsupported-operation]
     )
-    spacing = dicom_json.GetList(pixel_measure_sequence[0], tags.PIXEL_SPACING)
-    row_spacing, column_spacing = spacing
+    spacing = dicom_json.GetList(pixel_measure_sequence[0], tags.PIXEL_SPACING)  # pyrefly: ignore[unsupported-operation]
+    row_spacing, column_spacing = spacing  # pyrefly: ignore[not-iterable]
     return pixel_spacing_module.PixelSpacing(
         column_spacing,
         row_spacing,
@@ -905,6 +908,137 @@ def _get_level_icc_profile_bytes(
       ) from exp
 
 
+def _is_control_or_separator(text: str) -> bool:
+  """Returns True if text has a character in a Unicode C or Z category.
+
+  The C categories are control, format, surrogate, private use, and unassigned
+  characters. The Z categories are separators, which include whitespace.
+
+  Args:
+    text: Text to check.
+  """
+  return any(unicodedata.category(c)[0] in 'CZ' for c in text)
+
+
+def _decode_url(url: str) -> str:
+  """Returns url fully decoded and normalized, or '' if it is not supported.
+
+  A URL may be percent-encoded more than once, and a server may apply Unicode
+  compatibility normalization before or after decoding. The URL is
+  percent-decoded and NFKC-normalized repeatedly until this no longer changes
+  it, for at most _MAX_URL_DECODE_ROUNDS rounds. A URL is not supported if it
+  percent-encodes invalid UTF-8, if any round yields a character in a Unicode C
+  or Z category, such as a control character or whitespace, or if it is not
+  fully decoded after the last round.
+
+  Args:
+    url: URL to decode.
+  """
+  # One extra round confirms that the last permitted round fully decoded url.
+  for _ in range(_MAX_URL_DECODE_ROUNDS + 1):
+    try:
+      unquoted_url = urllib.parse.unquote(url, errors='strict')
+    except UnicodeDecodeError:
+      return ''
+    decoded_url = unicodedata.normalize('NFKC', unquoted_url)
+    if _is_control_or_separator(decoded_url):
+      return ''
+    if decoded_url == url:
+      return url
+    url = decoded_url
+  return ''
+
+
+def _split_origin_and_path(
+    url: str,
+) -> Tuple[Optional[Tuple[str, str, str, Optional[int]]], str]:
+  """Returns the origin and path of url, or (None, '') if url is not valid.
+
+  The origin is the scheme, user info, host, and port of the URL. The scheme,
+  user info, and host are lowercased, and a missing port is replaced by the
+  default port of the scheme, so that equivalent origins compare equal. A URL
+  is not valid if it has no host or if its port is not a number in range.
+
+  Args:
+    url: URL to split.
+  """
+  try:
+    parts = urllib.parse.urlsplit(url)
+    host = parts.hostname
+    port = parts.port
+  except ValueError:
+    return None, ''
+  if not host:
+    return None, ''
+  scheme = parts.scheme.lower()
+  if port is None:
+    match scheme:
+      case 'http':
+        port = 80
+      case 'https':
+        port = 443
+      case _:
+        port = None
+  user_info = ''.join(parts.netloc.rpartition('@')[:2]).lower()
+  return (scheme, user_info, host, port), parts.path
+
+
+def _validate_urls(
+    series_path: dicom_path.Path,
+    levels: Collection[Optional[Level]],
+    *urls: Any,
+) -> None:
+  """Raises if JSON metadata references a URL outside the series of a path.
+
+  A URL must have the scheme, user info, host, and port of the series path,
+  compared without regard to case or a default port, and its path must be under
+  the series path. Also raises if a URL cannot be fully percent-decoded, or once
+  decoded and NFKC-normalized contains '..', a backslash, or a character in a
+  Unicode C or Z category, such as a control character or whitespace, as
+  servers can resolve such a URL to a different path. NFKC normalization means
+  that Unicode compatibility equivalents, such as the fullwidth full stop for
+  '.', are treated alike.
+
+  Args:
+    series_path: Series or instance path that the URLs must be within.
+    levels: Levels whose instance paths and bulkdata URLs are validated.
+    *urls: Additional URLs to validate.
+
+  Raises:
+    DicomPathError: series_path is a store or study path.
+    SlidePathDoesNotMatchJsonMetadataError: A URL is outside the series, or is
+      within the series but is not supported.
+  """
+  if series_path.type in (dicom_path.Type.STORE, dicom_path.Type.STUDY):
+    raise ez_wsi_errors.DicomPathError(
+        f'Path is not a DICOM series or instance path: {series_path.type}'
+    )
+  series_origin, series_url_path = _split_origin_and_path(
+      str(series_path.GetSeriesPath())
+  )
+  all_urls = list(urls)
+  for level in filter(None, levels):
+    for inst in level.instances.values():
+      all_urls.extend((inst.path, inst.dicom_object.icc_profile_bulkdata_url))
+  for url in map(str, filter(None, all_urls)):
+    origin, url_path = _split_origin_and_path(url)
+    if (
+        not origin
+        or origin != series_origin
+        or not url_path.startswith(f'{series_url_path}/')
+    ):
+      raise ez_wsi_errors.SlidePathDoesNotMatchJsonMetadataError(
+          'JSON metadata references a URL outside of the slide path.'
+      )
+    decoded_url = _decode_url(url)
+    if not decoded_url or '..' in decoded_url or '\\' in decoded_url:
+      raise ez_wsi_errors.SlidePathDoesNotMatchJsonMetadataError(
+          'JSON metadata references a URL that is not supported. The URL'
+          " cannot be decoded, or contains '..', a backslash, or a control or"
+          ' separator character.'
+      )
+
+
 class SlideLevelMap:
   """A class that builds and maintains the level-instance-frame mapping.
 
@@ -959,8 +1093,25 @@ class SlideLevelMap:
       cls,
       json_str: Union[str, Mapping[str, Any]],
       pixel_spacing_diff_tolerance: float = pixel_spacing_module.PIXEL_SPACING_DIFF_TOLERANCE,
+      *,
+      series_path: dicom_path.Path,
   ) -> SlideLevelMap:
-    """Creates an SlideLevelMap from a JSON string or dict."""
+    """Creates a SlideLevelMap from a JSON string or dict.
+
+    Args:
+      json_str: JSON string or dict to create the SlideLevelMap from.
+      pixel_spacing_diff_tolerance: The tolerance (percentage difference) for
+        difference between row and column pixel spacings.
+      series_path: Series or instance path that URLs in the JSON must be within.
+
+    Returns:
+      SlideLevelMap created from the JSON.
+
+    Raises:
+      DicomPathError: series_path is a store or study path.
+      SlidePathDoesNotMatchJsonMetadataError: The JSON references a URL that is
+        outside the series of series_path or that is not supported.
+    """
     if not json_str:
       return SlideLevelMap([], pixel_spacing_diff_tolerance)
     instance = SlideLevelMap.__new__(SlideLevelMap)
@@ -971,7 +1122,7 @@ class SlideLevelMap:
         json.loads(json_str) if isinstance(json_str, str) else json_str
     )
     level_map = slide_map_metadata['level_map']
-    instance._icc_profile_bytes = ICCProfileBytes.from_json(
+    instance._icc_profile_bytes = ICCProfileBytes.from_json(  # pyrefly: ignore[missing-attribute]
         json.dumps(slide_map_metadata['icc_profile'])
     )
     instance._label_overview_thumbnail_images = (
@@ -980,11 +1131,11 @@ class SlideLevelMap:
         )
     )
     instance._level_map = _order_wsi_level_map(
-        {int(key): Level.from_dict(level_map[key]) for key in level_map}
+        {int(key): Level.from_dict(level_map[key]) for key in level_map}  # pyrefly: ignore[missing-attribute]
     )
     smallest_level_path = slide_map_metadata['smallest_level_path']
     instance._smallest_level_path = (
-        dicom_path.Path.from_dict(smallest_level_path)
+        dicom_path.Path.from_dict(smallest_level_path)  # pyrefly: ignore[missing-attribute]
         if smallest_level_path
         else None
     )
@@ -992,6 +1143,16 @@ class SlideLevelMap:
     instance.level_index_min = level_index_list[0] if level_index_list else None
     instance.level_index_max = (
         level_index_list[-1] if level_index_list else None
+    )
+    _validate_urls(
+        series_path,
+        [
+            *instance._level_map.values(),
+            instance.label,
+            instance.thumbnail,
+            instance.overview,
+        ],
+        instance._smallest_level_path,
     )
     return instance
 
@@ -1003,7 +1164,7 @@ class SlideLevelMap:
 
   def __setstate__(self, dct: MutableMapping[str, Any]) -> None:
     """Init class state from pickle serialization."""
-    self.__dict__ = dct
+    self.__dict__ = dct  # pyrefly: ignore[bad-assignment]
     self._slide_metadata_lock = threading.RLock()
 
   def _add_wsi_dicom_instance(
@@ -1017,7 +1178,7 @@ class SlideLevelMap:
     _check_for_tag_or_raise(dicom_object, tags.IMAGE_TYPE)
     image_type = dicom_object.get_list_value(tags.IMAGE_TYPE)
     _validate_dicom_instance_defines_ez_wsi_required_tags_for_wsi_imaging(
-        dicom_object, image_type
+        dicom_object, image_type  # pyrefly: ignore[bad-argument-type]
     )
     if image_type is not None and image_type:
       image_type = _get_ancillary_image_type(frozenset(image_type))
@@ -1106,7 +1267,7 @@ class SlideLevelMap:
       if sop_class_uid != VL_WHOLE_SLIDE_MICROSCOPY_IMAGE_SOP_CLASS_UID:
         continue
       self._add_wsi_dicom_instance(
-          levels, level_instances, label_overview_thumbnail_images, dicom_object
+          levels, level_instances, label_overview_thumbnail_images, dicom_object  # pyrefly: ignore[bad-argument-type]
       )
     if not levels and not label_overview_thumbnail_images.has_image():
       raise ez_wsi_errors.NoDicomLevelsDetectedError(
@@ -1183,7 +1344,7 @@ class SlideLevelMap:
       total_pixels = frame_count * frame_pixels
       if total_pixels <= 0:
         continue
-      if smallest_level is None or smallest_level_total_pixels > total_pixels:
+      if smallest_level is None or smallest_level_total_pixels > total_pixels:  # pyrefly: ignore[unsupported-operation]
         smallest_level = slide_level
         smallest_level_total_pixels = total_pixels
     if smallest_level is None:
@@ -1192,7 +1353,7 @@ class SlideLevelMap:
 
   def get_json_encoded_icc_profile_size(self) -> int:
     with self._slide_metadata_lock:
-      return len(self._icc_profile_bytes.to_json())
+      return len(self._icc_profile_bytes.to_json())  # pyrefly: ignore[missing-attribute]
 
   def to_dict(
       self,
@@ -1204,7 +1365,7 @@ class SlideLevelMap:
       level_map = {}
       for key, slide_level in self._level_map.items():
         if level_subset is None or slide_level in level_subset:
-          level_map[key] = slide_level.to_dict()
+          level_map[key] = slide_level.to_dict()  # pyrefly: ignore[missing-attribute]
       if level_subset is not None:
         levels_found_count = len(level_map)
         # count levels included in ancillary images
@@ -1216,7 +1377,7 @@ class SlideLevelMap:
             levels_found_count += 1
         if len(level_subset) != levels_found_count:
           raise ez_wsi_errors.LevelNotFoundError('Levels not found in slide.')
-      icc_profile_json = self._icc_profile_bytes.to_json()
+      icc_profile_json = self._icc_profile_bytes.to_json()  # pyrefly: ignore[missing-attribute]
       if (
           self.get_json_encoded_icc_profile_size()
           > max_json_encoded_icc_profile_size
@@ -1225,14 +1386,14 @@ class SlideLevelMap:
         # VertexAI (1.5 MB payload limit); icc_profile for Leica WSI can
         # exceed 12 MB. If large set value to uninitialized to force decoder to
         # re-init icc profile.
-        icc_profile_json = ICCProfileBytes().to_json()
+        icc_profile_json = ICCProfileBytes().to_json()  # pyrefly: ignore[missing-attribute]
       return {
           'level_map': level_map,
           'label_overview_thumbnail_images': (
               self._label_overview_thumbnail_images.to_dict()
           ),
           'smallest_level_path': (
-              self._smallest_level_path.to_dict()
+              self._smallest_level_path.to_dict()  # pyrefly: ignore[missing-attribute]
               if self._smallest_level_path is not None
               else {}
           ),
@@ -1278,10 +1439,10 @@ class SlideLevelMap:
       level_index: The level index to be required. Level index usually starts at
         1.
     """
-    level = self._level_map.get(level_index)
+    level = self._level_map.get(level_index)  # pyrefly: ignore[bad-argument-type]
     if level is not None:
       return level
-    return self._label_overview_thumbnail_images.get_level_by_index(level_index)
+    return self._label_overview_thumbnail_images.get_level_by_index(level_index)  # pyrefly: ignore[bad-argument-type]
 
   def are_instances_concatenated(self, instance_uids: List[str]) -> bool:
     """Determines whether all instances in the list are concatenated.
@@ -1477,8 +1638,25 @@ class UntiledImageMap:
       cls,
       json_str: Union[str, Mapping[str, Any]],
       pixel_spacing_diff_tolerance: float = pixel_spacing_module.PIXEL_SPACING_DIFF_TOLERANCE,
+      *,
+      series_path: dicom_path.Path,
   ) -> UntiledImageMap:
-    """Creates an UntiledImageMap from a JSON string or dict."""
+    """Creates an UntiledImageMap from a JSON string or dict.
+
+    Args:
+      json_str: JSON string or dict to create the UntiledImageMap from.
+      pixel_spacing_diff_tolerance: The tolerance (percentage difference) for
+        difference between row and column pixel spacings.
+      series_path: Series or instance path that URLs in the JSON must be within.
+
+    Returns:
+      UntiledImageMap created from the JSON.
+
+    Raises:
+      DicomPathError: series_path is a store or study path.
+      SlidePathDoesNotMatchJsonMetadataError: The JSON references a URL that is
+        outside the series of series_path or that is not supported.
+    """
     if not json_str:
       return UntiledImageMap([], pixel_spacing_diff_tolerance)
     instance = UntiledImageMap.__new__(UntiledImageMap)
@@ -1490,8 +1668,9 @@ class UntiledImageMap:
     )
     untiled_image_map = slide_map_metadata['untiled_image_map']
     instance._untiled_image_map = _order_untiled_level_map({
-        key: Level.from_dict(value) for key, value in untiled_image_map.items()
+        key: Level.from_dict(value) for key, value in untiled_image_map.items()  # pyrefly: ignore[missing-attribute]
     })
+    _validate_urls(series_path, instance._untiled_image_map.values())
     return instance
 
   def __getstate__(self) -> MutableMapping[str, Any]:
@@ -1502,7 +1681,7 @@ class UntiledImageMap:
 
   def __setstate__(self, dct: MutableMapping[str, Any]) -> None:
     """Init class state from pickle serialization."""
-    self.__dict__ = dct
+    self.__dict__ = dct  # pyrefly: ignore[bad-assignment]
     self._slide_metadata_lock = threading.Lock()
 
   def _create_untiled_image_level(
@@ -1631,7 +1810,7 @@ class UntiledImageMap:
     level_map = {}
     for key, slide_level in self._untiled_image_map.items():
       if level_subset is None or slide_level in level_subset:
-        level_map[key] = slide_level.to_dict()
+        level_map[key] = slide_level.to_dict()  # pyrefly: ignore[missing-attribute]
     if level_subset is not None and len(level_subset) != len(level_map):
       raise ez_wsi_errors.LevelNotFoundError('Levels not found in slide.')
     return {

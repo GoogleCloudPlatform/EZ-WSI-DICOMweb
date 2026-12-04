@@ -73,7 +73,7 @@ def mock_v2_embedding_response(
           ),
       },
   }]
-  return patch_embedding_endpoints._VertexModelResult(embedding_results)
+  return patch_embedding_endpoints._VertexModelResult(embedding_results)  # pyrefly: ignore[bad-argument-type]
 
 
 class DicomPatchEmbeddingTest(parameterized.TestCase):
@@ -135,7 +135,7 @@ class DicomPatchEmbeddingTest(parameterized.TestCase):
 
   def test_patch_embedding(self):
     patch = self.slide.get_patch(
-        self.slide.get_level_by_pixel_spacing(self.ps), 0, 0, 224, 224
+        self.slide.get_level_by_pixel_spacing(self.ps), 0, 0, 224, 224  # pyrefly: ignore[bad-argument-type]
     )
     endpoint = patch_embedding_endpoints.V2PatchEmbeddingEndpoint()
     embedding = patch_embedding.get_patch_embedding(endpoint, patch)
@@ -154,7 +154,7 @@ class DicomPatchEmbeddingTest(parameterized.TestCase):
   def test_local_slide_patch_embedding(self):
     self._init_local_dicom_slide_mock_endpoint_hander()
     patch = self.local_slide.get_patch(
-        self.local_slide.get_level_by_pixel_spacing(self.ps),
+        self.local_slide.get_level_by_pixel_spacing(self.ps),  # pyrefly: ignore[bad-argument-type]
         0,
         0,
         224,
@@ -169,8 +169,8 @@ class DicomPatchEmbeddingTest(parameterized.TestCase):
 
   def test_create_patch_embedding_batch_request(self):
     level = self.slide.get_level_by_pixel_spacing(self.ps)
-    patch_1 = self.slide.get_patch(level, 0, 0, 224, 224)
-    patch_2 = self.slide.get_patch(level, 224, 0, 224, 224)
+    patch_1 = self.slide.get_patch(level, 0, 0, 224, 224)  # pyrefly: ignore[bad-argument-type]
+    patch_2 = self.slide.get_patch(level, 224, 0, 224, 224)  # pyrefly: ignore[bad-argument-type]
     endpoint = patch_embedding_endpoints.V2PatchEmbeddingEndpoint()
     embeddings = list(
         patch_embedding._create_patch_embedding_batch_request(
@@ -186,8 +186,8 @@ class DicomPatchEmbeddingTest(parameterized.TestCase):
 
   def test_patch_embeddings(self):
     level = self.slide.get_level_by_pixel_spacing(self.ps)
-    patch_1 = self.slide.get_patch(level, 0, 0, 224, 224)
-    patch_2 = self.slide.get_patch(level, 224, 0, 224, 224)
+    patch_1 = self.slide.get_patch(level, 0, 0, 224, 224)  # pyrefly: ignore[bad-argument-type]
+    patch_2 = self.slide.get_patch(level, 224, 0, 224, 224)  # pyrefly: ignore[bad-argument-type]
     endpoint = patch_embedding_endpoints.V2PatchEmbeddingEndpoint()
     embeddings = list(
         patch_embedding.generate_patch_embeddings(endpoint, [patch_1, patch_2])
@@ -203,8 +203,8 @@ class DicomPatchEmbeddingTest(parameterized.TestCase):
   def test_local_slide_patch_embeddings(self):
     self._init_local_dicom_slide_mock_endpoint_hander()
     level = self.local_slide.get_level_by_pixel_spacing(self.ps)
-    patch_1 = self.local_slide.get_patch(level, 0, 0, 224, 224)
-    patch_2 = self.local_slide.get_patch(level, 224, 0, 224, 224)
+    patch_1 = self.local_slide.get_patch(level, 0, 0, 224, 224)  # pyrefly: ignore[bad-argument-type]
+    patch_2 = self.local_slide.get_patch(level, 224, 0, 224, 224)  # pyrefly: ignore[bad-argument-type]
     endpoint = patch_embedding_endpoints.V2PatchEmbeddingEndpoint()
     embeddings = list(
         patch_embedding.generate_patch_embeddings(endpoint, [patch_1, patch_2])
@@ -874,10 +874,10 @@ class DicomPatchEmbeddingTest(parameterized.TestCase):
         [self.slide.get_patch(self.slide.native_level, 0, 0, 224, 224)],
     )
     result = sq[0]
-    embedding = [round(r, 1) for r in result.embedding.tolist()]  # pytype: disable=attribute-error
+    embedding = [round(r, 1) for r in result.embedding.tolist()]
     self.assertEqual(embedding, [197.6, 182.4, 210.7])
     self.assertEqual(
-        result.patch,  # pytype: disable=attribute-error
+        result.patch,
         self.slide.get_patch(self.slide.native_level, 0, 0, 224, 224),
     )
 
@@ -893,10 +893,10 @@ class DicomPatchEmbeddingTest(parameterized.TestCase):
         ],
     )
     result = sq[0]
-    embedding = [round(r, 1) for r in result.embedding.tolist()]  # pytype: disable=attribute-error
+    embedding = [round(r, 1) for r in result.embedding.tolist()]
     self.assertEqual(embedding, [197.6, 182.4, 210.7])
     self.assertEqual(
-        result.patch,  # pytype: disable=attribute-error
+        result.patch,
         self.local_slide.get_patch(
             self.local_slide.native_level, 0, 0, 224, 224
         ),
@@ -1191,7 +1191,7 @@ class GcsPatchEmbeddingTest(parameterized.TestCase):
     self.assertLess(total_time, 4)
 
   def test_init_request_throttle(self) -> None:
-    patch_embedding._request_lock = None
+    patch_embedding._request_lock = None  # pyrefly: ignore[bad-assignment]
     patch_embedding._init_request_throttle()
     self.assertIsNotNone(patch_embedding._request_lock)
 
@@ -1797,8 +1797,8 @@ class MedSiglipDicomPatchEmbeddingTest(parameterized.TestCase):
 
   def test_patch_embeddings(self):
     level = self.slide.get_level_by_pixel_spacing(self.ps)
-    patch_1 = self.slide.get_patch(level, 0, 0, 224, 224)
-    patch_2 = self.slide.get_patch(level, 224, 0, 224, 224)
+    patch_1 = self.slide.get_patch(level, 0, 0, 224, 224)  # pyrefly: ignore[bad-argument-type]
+    patch_2 = self.slide.get_patch(level, 224, 0, 224, 224)  # pyrefly: ignore[bad-argument-type]
     endpoint = patch_embedding_endpoints.MedSigLipEmbeddingEndpoint(
         'https://mock-endpoint/v1/projects/hai-cd3-foundations/locations/us-central1/endpoints/162:predict'
     )
@@ -1814,8 +1814,8 @@ class MedSiglipDicomPatchEmbeddingTest(parameterized.TestCase):
 
   def test_local_dicom_patch_embeddings(self):
     level = self.local_slide.get_level_by_pixel_spacing(self.ps)
-    patch_1 = self.local_slide.get_patch(level, 0, 0, 224, 224)
-    patch_2 = self.local_slide.get_patch(level, 224, 0, 224, 224)
+    patch_1 = self.local_slide.get_patch(level, 0, 0, 224, 224)  # pyrefly: ignore[bad-argument-type]
+    patch_2 = self.local_slide.get_patch(level, 224, 0, 224, 224)  # pyrefly: ignore[bad-argument-type]
     endpoint = patch_embedding_endpoints.MedSigLipEmbeddingEndpoint(
         'https://mock-endpoint/v1/projects/hai-cd3-foundations/locations/us-central1/endpoints/162:predict'
     )
@@ -1831,8 +1831,8 @@ class MedSiglipDicomPatchEmbeddingTest(parameterized.TestCase):
 
   def test_dicom_patch_embeddings_match_probability(self):
     level = self.slide.get_level_by_pixel_spacing(self.ps)
-    patch_1 = self.slide.get_patch(level, 0, 0, 224, 224)
-    patch_2 = self.slide.get_patch(level, 224, 0, 224, 224)
+    patch_1 = self.slide.get_patch(level, 0, 0, 224, 224)  # pyrefly: ignore[bad-argument-type]
+    patch_2 = self.slide.get_patch(level, 224, 0, 224, 224)  # pyrefly: ignore[bad-argument-type]
     endpoint = patch_embedding_endpoints.MedSigLipEmbeddingEndpoint(
         'https://mock-endpoint/v1/projects/hai-cd3-foundations/locations/us-central1/endpoints/162:predict'
     )
@@ -1846,8 +1846,8 @@ class MedSiglipDicomPatchEmbeddingTest(parameterized.TestCase):
 
   def test_local_dicom_patch_embeddings_match_probability(self):
     level = self.local_slide.get_level_by_pixel_spacing(self.ps)
-    patch_1 = self.local_slide.get_patch(level, 0, 0, 224, 224)
-    patch_2 = self.local_slide.get_patch(level, 224, 0, 224, 224)
+    patch_1 = self.local_slide.get_patch(level, 0, 0, 224, 224)  # pyrefly: ignore[bad-argument-type]
+    patch_2 = self.local_slide.get_patch(level, 224, 0, 224, 224)  # pyrefly: ignore[bad-argument-type]
     endpoint = patch_embedding_endpoints.MedSigLipEmbeddingEndpoint(
         'https://mock-endpoint/v1/projects/hai-cd3-foundations/locations/us-central1/endpoints/162:predict'
     )
@@ -1861,8 +1861,8 @@ class MedSiglipDicomPatchEmbeddingTest(parameterized.TestCase):
 
   def test_dicom_patch_embeddings_match_logit(self):
     level = self.slide.get_level_by_pixel_spacing(self.ps)
-    patch_1 = self.slide.get_patch(level, 0, 0, 224, 224)
-    patch_2 = self.slide.get_patch(level, 224, 0, 224, 224)
+    patch_1 = self.slide.get_patch(level, 0, 0, 224, 224)  # pyrefly: ignore[bad-argument-type]
+    patch_2 = self.slide.get_patch(level, 224, 0, 224, 224)  # pyrefly: ignore[bad-argument-type]
     endpoint = patch_embedding_endpoints.MedSigLipEmbeddingEndpoint(
         'https://mock-endpoint/v1/projects/hai-cd3-foundations/locations/us-central1/endpoints/162:predict'
     )
@@ -1876,8 +1876,8 @@ class MedSiglipDicomPatchEmbeddingTest(parameterized.TestCase):
 
   def test_local_dicom_patch_embeddings_match_logit(self):
     level = self.local_slide.get_level_by_pixel_spacing(self.ps)
-    patch_1 = self.local_slide.get_patch(level, 0, 0, 224, 224)
-    patch_2 = self.local_slide.get_patch(level, 224, 0, 224, 224)
+    patch_1 = self.local_slide.get_patch(level, 0, 0, 224, 224)  # pyrefly: ignore[bad-argument-type]
+    patch_2 = self.local_slide.get_patch(level, 224, 0, 224, 224)  # pyrefly: ignore[bad-argument-type]
     endpoint = patch_embedding_endpoints.MedSigLipEmbeddingEndpoint(
         'https://mock-endpoint/v1/projects/hai-cd3-foundations/locations/us-central1/endpoints/162:predict'
     )

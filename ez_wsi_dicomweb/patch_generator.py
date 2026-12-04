@@ -572,12 +572,12 @@ class DicomPatchGenerator(
     ):
       if (
           isinstance(source_image, slide_level_map.Level)
-          and image_level.number_of_frames == 1
+          and image_level.number_of_frames == 1  # pyrefly: ignore[missing-attribute]
       ):
         mask_level = image_level
       elif (
           isinstance(source_image, slide_level_map.ResizedLevel)
-          and image_level.source_level.number_of_frames == 1
+          and image_level.source_level.number_of_frames == 1  # pyrefly: ignore[missing-attribute]
       ):
         mask_level = image_level
       elif isinstance(mask_level, pixel_spacing.PixelSpacing):
@@ -757,14 +757,14 @@ def gcs_images_to_patches(
   if gcs_image.is_instance_gcs_image_source_types(images) or isinstance(
       images, gcs_image.GcsImage
   ):
-    images = [images]
+    images = [images]  # pyrefly: ignore[bad-assignment]
   get_image = functools.partial(
       _get_gcs_image, credential_factory, image_dimensions
   )
   with concurrent.futures.ThreadPoolExecutor(
       max_workers=max_thread_count
   ) as executor:
-    for result in executor.map(get_image, images):
+    for result in executor.map(get_image, images):  # pyrefly: ignore[bad-argument-type]
       yield result
 
 
@@ -783,12 +783,12 @@ def local_images_to_patches(
   """Converts whole local images in GCS into patches."""
   if isinstance(
       images,
-      Union[local_image.LocalImageSourceInstanceTypes, local_image.LocalImage],
+      Union[local_image.LocalImageSourceInstanceTypes, local_image.LocalImage],  # pyrefly: ignore[invalid-argument]
   ):
-    images = [images]
-  for image in images:
+    images = [images]  # pyrefly: ignore[bad-assignment]
+  for image in images:  # pyrefly: ignore[not-iterable]
     if isinstance(image, local_image.LocalImage):
       li = image
     else:
-      li = local_image.LocalImage(image, image_dimensions)
+      li = local_image.LocalImage(image, image_dimensions)  # pyrefly: ignore[bad-argument-type]
     yield li.get_image_as_patch()

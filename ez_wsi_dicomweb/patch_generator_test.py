@@ -421,7 +421,7 @@ class PatchGeneratorTest(parameterized.TestCase):
         mask=custom_tissue_mask,
     )
     self.assertEqual(
-        patch_gen._user_provided_tissue_mask.tolist(), [[0, 0], [255, 255]]
+        patch_gen._user_provided_tissue_mask.tolist(), [[0, 0], [255, 255]]  # pyrefly: ignore[missing-attribute]
     )
 
   def test_image_patch_generator(self):
@@ -438,7 +438,7 @@ class PatchGeneratorTest(parameterized.TestCase):
         stride_size=10,
         patch_size=10,
     )
-    self.assertEqual((gen[1].x, gen[1].y), (50, 10))  # pytype: disable=attribute-error
+    self.assertEqual((gen[1].x, gen[1].y), (50, 10))
 
   def test_image_patch_generator_get_slice_index(self):
     gen = patch_generator_lib.GcsImagePatchGenerator(
@@ -837,7 +837,7 @@ class PatchGeneratorTest(parameterized.TestCase):
           series_path,
       )
       gen = patch_generator_lib.DicomPatchGenerator(ds, ds.native_level, 224)
-      gen._tissue_mask_level = None
+      gen._tissue_mask_level = None  # pyrefly: ignore[bad-assignment]
       with self.assertRaisesRegex(ValueError, 'Unexpected object.'):
         gen.get_tissue_mask()
 
@@ -849,7 +849,7 @@ class PatchGeneratorTest(parameterized.TestCase):
     test_instance.ImageType = ['ORIGINAL', 'PRIMARY', 'VOLUME']
     test_instance.ImagedVolumeHeight = 10.0
     test_instance.ImagedVolumeWidth = 10.0
-    test_instance.file_meta.TransferSyntaxUID = '1.2.840.10008.1.2.4.50'
+    test_instance.file_meta.TransferSyntaxUID = '1.2.840.10008.1.2.4.50'  # pyrefly: ignore[bad-assignment]
     series_path = dicom_path.FromString(
         f'{dicom_test_utils.TEST_STORE_PATH}/dicomWeb/studies/{test_instance.StudyInstanceUID}/series/{test_instance.SeriesInstanceUID}'
     )
@@ -877,7 +877,7 @@ class PatchGeneratorTest(parameterized.TestCase):
     test_instance.ImageType = ['ORIGINAL', 'PRIMARY', 'VOLUME']
     test_instance.ImagedVolumeHeight = 10.0
     test_instance.ImagedVolumeWidth = 10.0
-    test_instance.file_meta.TransferSyntaxUID = '1.2.840.10008.1.2.4.50'
+    test_instance.file_meta.TransferSyntaxUID = '1.2.840.10008.1.2.4.50'  # pyrefly: ignore[bad-assignment]
     series_path = dicom_path.FromString(
         f'{dicom_test_utils.TEST_STORE_PATH}/dicomWeb/studies/{test_instance.StudyInstanceUID}/series/{test_instance.SeriesInstanceUID}'
     )

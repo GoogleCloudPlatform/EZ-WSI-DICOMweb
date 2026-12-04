@@ -58,9 +58,9 @@ class V2DicomEmbeddingEndpointMock:
       None if request not handled otherwise mock V1 embedding response.
       Mock embedding is mean channel value per patch.
     """
-    if not request.url.startswith(self._mock_endpoint_url):
+    if not request.url.startswith(self._mock_endpoint_url):  # pyrefly: ignore[missing-attribute]
       return None
-    message = request.json()
+    message = request.json()  # pyrefly: ignore[not-callable]
     embedding_results = []
     for embedding_request in message[_EndpointJsonKeys.INSTANCES]:
       bearer_token = embedding_request.get(_EndpointJsonKeys.BEARER_TOKEN, '')
@@ -93,8 +93,8 @@ class V2DicomEmbeddingEndpointMock:
         y = patch_coordinates[_EndpointJsonKeys.Y_ORIGIN]
         width = patch_coordinates[_EndpointJsonKeys.WIDTH]
         height = patch_coordinates[_EndpointJsonKeys.HEIGHT]
-        level = slide.get_level_by_pixel_spacing(ps)
-        slide_patch = slide.get_patch(level, x, y, width, height)
+        level = slide.get_level_by_pixel_spacing(ps)  # pyrefly: ignore[bad-argument-type]
+        slide_patch = slide.get_patch(level, x, y, width, height)  # pyrefly: ignore[bad-argument-type]
         image_bytes = slide_patch.image_bytes()
 
         # Mock the embedding as the per channel patch average.
@@ -139,9 +139,9 @@ class V2GcsEmbeddingEndpointMock:
       None if request not handled otherwise mock V1 embedding response.
       Mock embedding is mean channel value per patch.
     """
-    if not request.url.startswith(self._mock_endpoint_url):
+    if not request.url.startswith(self._mock_endpoint_url):  # pyrefly: ignore[missing-attribute]
       return None
-    message = request.json()
+    message = request.json()  # pyrefly: ignore[not-callable]
     embedding_results = []
     for embedding_request in message[_EndpointJsonKeys.INSTANCES]:
       credential_factory = (
@@ -249,11 +249,11 @@ def _get_dicom_patch_image_bytes(
 ) -> np.ndarray:
   """Returns the image bytes for a dicom patch."""
   del patch_index
-  level = slide.get_level_by_pixel_spacing(ps)
+  level = slide.get_level_by_pixel_spacing(ps)  # pyrefly: ignore[bad-argument-type]
   if patch is None:
-    patch = _Patch(0, 0, level.width, level.height)
+    patch = _Patch(0, 0, level.width, level.height)  # pyrefly: ignore[missing-attribute]
   return slide.get_patch(
-      level, patch.x, patch.y, patch.width, patch.height
+      level, patch.x, patch.y, patch.width, patch.height  # pyrefly: ignore[bad-argument-type]
   ).image_bytes()
 
 
@@ -267,11 +267,11 @@ def _get_gcs_patch_image_bytes(
 ) -> np.ndarray:
   """Returns the image bytes for a gcs patch."""
   if patch_metadata is not None and patch_metadata:
-    patch = gcs_image.GcsPatch.create_from_json(patch_metadata[patch_index])
+    patch = gcs_image.GcsPatch.create_from_json(patch_metadata[patch_index])  # pyrefly: ignore[bad-assignment]
     # Optimization remove image compressed bytes.
     # Bytes only needed to be retained to call embedding api.
-    patch.source.clear_source_image_compressed_bytes()
-    if patch.x != 0 or patch.y != 0:
+    patch.source.clear_source_image_compressed_bytes()  # pyrefly: ignore[missing-attribute]
+    if patch.x != 0 or patch.y != 0:  # pyrefly: ignore[missing-attribute]
       raise ValueError('InvalidPatch Position')
   else:
     if image is None:
@@ -281,8 +281,8 @@ def _get_gcs_patch_image_bytes(
       )
     if patch is None:
       patch = _Patch(0, 0, image.width, image.height)
-    patch = image.get_patch(patch.x, patch.y, patch.width, patch.height)
-  return patch.image_bytes()
+    patch = image.get_patch(patch.x, patch.y, patch.width, patch.height)  # pyrefly: ignore[bad-assignment]
+  return patch.image_bytes()  # pyrefly: ignore[missing-attribute]
 
 
 def _add_mock_temp_bias_input_type(
@@ -317,9 +317,9 @@ class MedSigLipEmbeddingEndpointMock(
       None if request not handled otherwise mock V1 embedding response.
       Mock embedding is mean channel value per patch.
     """
-    if not request.url.startswith(self._mock_endpoint_url):
+    if not request.url.startswith(self._mock_endpoint_url):  # pyrefly: ignore[missing-attribute]
       return None
-    message = request.json()
+    message = request.json()  # pyrefly: ignore[not-callable]
     embedding_results = []
     for embedding_request in message[_EndpointJsonKeys.INSTANCES]:
       text_request = embedding_request.get(_EndpointJsonKeys.MEDSIGLIP_TEXT)
@@ -377,7 +377,7 @@ class MedSigLipEmbeddingEndpointMock(
           get_patch_image_bytes = functools.partial(
               _get_gcs_patch_image_bytes,
               gcs_uri,
-              dcf,
+              dcf,  # pyrefly: ignore[bad-argument-type]
               image,
               patch_metadata,
           )
@@ -415,7 +415,7 @@ class MedSigLipEmbeddingEndpointMock(
           _EndpointJsonKeys.MEDSIGLIP_PATCH_COORDINATES
       )
       if not patch_coordinates:
-        image_bytes = get_patch_image_bytes(0, None)  # pytype: disable=wrong-arg-types
+        image_bytes = get_patch_image_bytes(0, None)
 
         # Mock the embedding as the per channel patch average.
         image_bytes = np.round(np.mean(image_bytes, axis=(0, 1)), 3)
@@ -430,7 +430,7 @@ class MedSigLipEmbeddingEndpointMock(
         y = patch_coordinate[_EndpointJsonKeys.Y_ORIGIN]
         width = patch_coordinate[_EndpointJsonKeys.WIDTH]
         height = patch_coordinate[_EndpointJsonKeys.HEIGHT]
-        image_bytes = get_patch_image_bytes(index, _Patch(x, y, width, height))  # pytype: disable=wrong-arg-types
+        image_bytes = get_patch_image_bytes(index, _Patch(x, y, width, height))
 
         # Mock the embedding as the per channel patch average.
         image_bytes = np.round(np.mean(image_bytes, axis=(0, 1)), 3)

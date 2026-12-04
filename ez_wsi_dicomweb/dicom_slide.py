@@ -71,7 +71,6 @@ import numpy as np
 from PIL import ImageCms
 import pydicom
 
-
 # JSON slide metadata keys
 _SOP_CLASS_UID = 'sop_class_uid'
 LEVEL_MAP = 'level_map'
@@ -466,13 +465,13 @@ class _BaseDicomSeries(metaclass=abc.ABCMeta):
     for frame_number in heapq.merge(*indexes_required_for_inference):
       if (
           instance is None
-          or instance.instance_frame_number_from_wholes_slide_frame_number(  # pytype: disable=attribute-error
+          or instance.instance_frame_number_from_wholes_slide_frame_number(
               frame_number
           )
-          > instance.frame_count  # pytype: disable=attribute-error
+          > instance.frame_count
       ):
         if instance_frame_number_buffer:
-          slide_instance_frame_map[str(instance.dicom_object.path)] = (  # pytype: disable=attribute-error
+          slide_instance_frame_map[str(instance.dicom_object.path)] = (  # pyrefly: ignore[missing-attribute]
               instance_frame_number_buffer
           )
         instance = source_image_level.get_instance_by_frame(frame_number)
@@ -498,7 +497,7 @@ class _BaseDicomSeries(metaclass=abc.ABCMeta):
         continue
       instance_frame_number_buffer.append(instance_frame_number)
     if instance_frame_number_buffer:
-      slide_instance_frame_map[str(instance.dicom_object.path)] = (
+      slide_instance_frame_map[str(instance.dicom_object.path)] = (  # pyrefly: ignore[missing-attribute]
           instance_frame_number_buffer
       )
     return slide_instance_frame_map
@@ -646,7 +645,7 @@ class _SlidePyramidLevelPatch(Generic[_PatchSourceType], BasePatch):
   def source(self) -> _PatchSourceType:
     # Runtime type check is disabled because pytype does not understand the
     # generic type.
-    return self._source  # pytype: disable=bad-return-type
+    return self._source
 
   def _get_intersection(
       self,
@@ -1325,12 +1324,12 @@ class _DicomWebSeries(_BaseDicomSeries):
       level = None
       patches = []
     if patches:
-      if _get_level_series_path(level) != slide_series_path:
+      if _get_level_series_path(level) != slide_series_path:  # pyrefly: ignore[bad-argument-type]
         raise ez_wsi_errors.LevelNotFoundError(
             'Patch path does not match DICOM slide path.'
         )
       instance_frame_map = self.get_patch_bounds_dicom_instance_frame_numbers(
-          level, [p.patch_bounds for p in patches]
+          level, [p.patch_bounds for p in patches]  # pyrefly: ignore[bad-argument-type]
       )
       slide_frame_cache.preload_instance_frame_numbers(
           instance_frame_map, copy_from_cache
@@ -1912,7 +1911,7 @@ class DicomSlide(_DicomWebSeries):
     if json_metadata:  # Ignore empty JSON metadata.
       try:
         if str(path) != str(
-            dicom_path.Path.from_dict(json_metadata[_SLIDE_PATH])
+            dicom_path.Path.from_dict(json_metadata[_SLIDE_PATH])  # pyrefly: ignore[missing-attribute]
         ):
           raise ez_wsi_errors.SlidePathDoesNotMatchJsonMetadataError(
               'Slide path does not match slide path in json metadata.'
@@ -1920,6 +1919,7 @@ class DicomSlide(_DicomWebSeries):
         self._level_map = slide_level_map.SlideLevelMap.create_from_json(
             json_metadata[LEVEL_MAP],
             pixel_spacing_diff_tolerance=pixel_spacing_diff_tolerance,
+            series_path=path,
         )
       except (TypeError, IndexError, KeyError) as exp:
         raise ez_wsi_errors.InvalidSlideJsonMetadataError(
@@ -2111,7 +2111,7 @@ class DicomSlide(_DicomWebSeries):
         _SOP_CLASS_UID: (
             slide_level_map.VL_WHOLE_SLIDE_MICROSCOPY_IMAGE_SOP_CLASS_UID
         ),
-        _SLIDE_PATH: self.path.to_dict(),
+        _SLIDE_PATH: self.path.to_dict(),  # pyrefly: ignore[missing-attribute]
         LEVEL_MAP: self._level_map.to_dict(
             level_subset=level_subset,
             max_json_encoded_icc_profile_size=max_json_encoded_icc_profile_size,
@@ -2975,7 +2975,7 @@ class DicomMicroscopeImage(_DicomWebSeries):
           ) from exp
       try:
         if str(path) != str(
-            dicom_path.Path.from_dict(json_metadata[_SLIDE_PATH])
+            dicom_path.Path.from_dict(json_metadata[_SLIDE_PATH])  # pyrefly: ignore[missing-attribute]
         ):
           raise ez_wsi_errors.SlidePathDoesNotMatchJsonMetadataError(
               'Slide path does not match slide path in json metadata.'
@@ -2984,6 +2984,7 @@ class DicomMicroscopeImage(_DicomWebSeries):
             slide_level_map.UntiledImageMap.create_from_json(
                 json_metadata[UNTILED_MICROSCOPE_IMAGE_MAP],
                 pixel_spacing_diff_tolerance=pixel_spacing_diff_tolerance,
+                series_path=path,
             )
         )
       except (TypeError, IndexError, KeyError) as exp:
@@ -3023,7 +3024,7 @@ class DicomMicroscopeImage(_DicomWebSeries):
     del max_json_encoded_icc_profile_size
     return {
         _SOP_CLASS_UID: slide_level_map.VL_MIROSCOPIC_IMAGE_SOP_CLASS_UID,
-        _SLIDE_PATH: self.path.to_dict(),
+        _SLIDE_PATH: self.path.to_dict(),  # pyrefly: ignore[missing-attribute]
         UNTILED_MICROSCOPE_IMAGE_MAP: self._non_tiled_levels.to_dict(
             level_subset=level_subset,
         ),
@@ -3046,7 +3047,7 @@ class DicomMicroscopeImage(_DicomWebSeries):
   def get_level_by_index(
       self, index: slide_level_map.LevelIndexType
   ) -> Optional[slide_level_map.Level]:
-    return self._non_tiled_levels.untiled_image_map.get(index, None)
+    return self._non_tiled_levels.untiled_image_map.get(index, None)  # pyrefly: ignore[no-matching-overload]
 
   @property
   def all_levels(self) -> Iterator[slide_level_map.Level]:

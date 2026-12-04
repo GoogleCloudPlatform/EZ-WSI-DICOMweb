@@ -71,11 +71,11 @@ GcsImageSourceTypes = Union[
 def is_instance_gcs_image_source_types(instance: Any) -> bool:
   return isinstance(
       instance,
-      Union[
+      Union[  # pyrefly: ignore[invalid-argument]
           _CoreImageTypes,
           Callable,
-          type(google.cloud.storage.Blob),
-          type(google.cloud.storage.blob.Blob),
+          type(google.cloud.storage.Blob),  # pyrefly: ignore[invalid-annotation]
+          type(google.cloud.storage.blob.Blob),  # pyrefly: ignore[invalid-annotation]
       ],
   )
 
@@ -296,7 +296,7 @@ class GcsImage:
     self._credential_factory = (
         credential_factory_module.NoAuthCredentialsFactory()
     )
-    if not isinstance(image_source, Union[_CoreImageTypes, Callable]):
+    if not isinstance(image_source, Union[_CoreImageTypes, Callable]):  # pyrefly: ignore[invalid-argument]
       # unit testing framwork makes direct testing of blob type difficult,
       # test that assume image is blob if not other expected types.
       image_source = typing.cast(google.cloud.storage.Blob, image_source)
@@ -473,7 +473,7 @@ class GcsImage:
         raise ez_wsi_errors.raise_ez_wsi_http_exception(exp.message, exp)
       self._init_compressed_image_bytes(raw_bytes)
       return _GcsImageState(
-          self._width, self._height, self._image_bytes, self._icc_color_profile
+          self._width, self._height, self._image_bytes, self._icc_color_profile  # pyrefly: ignore[bad-argument-type]
       )
 
   @classmethod
@@ -545,7 +545,7 @@ class GcsImage:
     if self.width != other.width or self.height != other.height:
       return False
     # if loaded image bytes never cleared safe to access outside of lock.
-    return np.array_equal(self._image_bytes, other._image_bytes)
+    return np.array_equal(self._image_bytes, other._image_bytes)  # pyrefly: ignore[bad-argument-type]
 
   def __getstate__(self) -> MutableMapping[str, Any]:
     """Returns class state for pickle serialization."""
@@ -556,7 +556,7 @@ class GcsImage:
 
   def __setstate__(self, dct: MutableMapping[str, Any]) -> None:
     """Init class state from pickle serialization."""
-    self.__dict__ = dct
+    self.__dict__ = dct  # pyrefly: ignore[bad-assignment]
     self._credentials = None
     self._gcs_image_lock = threading.RLock()
 
@@ -584,7 +584,7 @@ class GcsImage:
   @property
   def uri(self) -> str:
     # Once initialized never changed. Safe to access outside of lock.
-    return self._gcs_uri
+    return self._gcs_uri  # pyrefly: ignore[bad-return]
 
   def get_patch(
       self,

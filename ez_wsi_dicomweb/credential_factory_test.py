@@ -131,8 +131,8 @@ class DicomwebCredientalFactoryTest(absltest.TestCase):
     )
 
   def test_init_fork_module_state(self):
-    credential_factory._cache_tools_lock = None
-    credential_factory._credential_factory_cache = None
+    credential_factory._cache_tools_lock = None  # pyrefly: ignore[bad-assignment]
+    credential_factory._credential_factory_cache = None  # pyrefly: ignore[bad-assignment]
     credential_factory._init_fork_module_state()
     self.assertIsNotNone(credential_factory._cache_tools_lock)
     self.assertIsInstance(

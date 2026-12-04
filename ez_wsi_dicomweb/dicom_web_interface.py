@@ -373,7 +373,7 @@ class DicomWebInterface:
 
   def __setstate__(self, dct: MutableMapping[str, Any]) -> None:
     """Init class state from pickle serialization."""
-    self.__dict__ = dct
+    self.__dict__ = dct  # pyrefly: ignore[bad-assignment]
     self._interface_lock = threading.RLock()
     self._credentials = None
 
@@ -930,6 +930,6 @@ def _get_qido_suffix(
   query_params = {'includefield': [tag.number for tag in tags_to_fetch]}
 
   # Add any additional keyword arguments to the query parameters
-  query_params.update(wargs)
+  query_params.update(wargs)  # pyrefly: ignore[no-matching-overload]
 
   return urllib.parse.urlencode(query_params, doseq=True)
