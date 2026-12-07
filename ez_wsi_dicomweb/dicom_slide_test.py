@@ -496,9 +496,10 @@ class DicomSlideTest(parameterized.TestCase):
         enable_client_slide_frame_decompression=True,
     )
     level = slide.get_level_by_pixel_spacing(slide.native_pixel_spacing)
+    self.assertIsNotNone(level)
     self.assertEqual(
         np.uint8,
-        level.pixel_format,  # pyrefly: ignore[missing-attribute]
+        level.pixel_format,
         'The pixel format is not correct.',
     )
 
@@ -509,9 +510,10 @@ class DicomSlideTest(parameterized.TestCase):
         enable_client_slide_frame_decompression=True,
     )
     level = slide.get_level_by_pixel_spacing(slide.native_pixel_spacing)
-    level = dataclasses.replace(level, bits_allocated=32)  # pyrefly: ignore[bad-specialization]
+    self.assertIsNotNone(level)
+    level = dataclasses.replace(level, bits_allocated=32)
     with self.assertRaises(ez_wsi_errors.UnsupportedPixelFormatError):
-      _ = level.pixel_format  # pyrefly: ignore[missing-attribute]
+      _ = level.pixel_format
 
   def test_get_native_level_with_valid_input(self):
     slide = dicom_slide.DicomSlide(
@@ -520,8 +522,9 @@ class DicomSlideTest(parameterized.TestCase):
         enable_client_slide_frame_decompression=True,
     )
     level = dicom_slide._get_native_level(slide._level_map)
+    self.assertIsNotNone(level)
     self.assertEqual(
-        1, level.level_index, 'The index of the native level is incorrect.'  # pyrefly: ignore[missing-attribute]
+        1, level.level_index, 'The index of the native level is incorrect.'
     )
 
   def test_get_native_level_with_missing_min_level_returns_none(
@@ -716,7 +719,8 @@ class DicomSlideTest(parameterized.TestCase):
     level = (
         slide.get_closest_level_with_pixel_spacing_equal_or_less_than_target(ps)
     )
-    self.assertEqual((level.width, level.height), expected_dim)  # pyrefly: ignore[missing-attribute]
+    self.assertIsNotNone(level)
+    self.assertEqual((level.width, level.height), expected_dim)
 
   def test_get_closest_level_with_pixel_less_than_target_above_pyramuid(self):
     scale_factor = 0.01
@@ -770,7 +774,8 @@ class DicomSlideTest(parameterized.TestCase):
         base_ps.row_spacing_mm * scale_factor,
     )
     level = slide.get_closest_level_with_pixel_spacing_greater_than_target(ps)
-    self.assertEqual((level.width, level.height), expected_dim)  # pyrefly: ignore[missing-attribute]
+    self.assertIsNotNone(level)
+    self.assertEqual((level.width, level.height), expected_dim)
 
   def test_get_closest_level_with_pixel_spacing_greater_below_pyramid(self):
     scale_factor = 24896
@@ -812,9 +817,8 @@ class DicomSlideTest(parameterized.TestCase):
         enable_client_slide_frame_decompression=True,
     )
     level = slide.get_instance_level(instance)
-    self.assertEqual(
-        (level.width, level.height), expected  # pyrefly: ignore[missing-attribute]
-    )
+    self.assertIsNotNone(level)
+    self.assertEqual((level.width, level.height), expected)
 
   def test_instance_level_not_found(self):
     slide = dicom_slide.DicomSlide(
@@ -839,11 +843,12 @@ class DicomSlideTest(parameterized.TestCase):
         self.dicom_series_path,
         enable_client_slide_frame_decompression=True,
     )
+    level = slide.get_level_by_pixel_spacing(
+        pixel_spacing.PixelSpacing.FromMagnificationString(mag)
+    )
+    self.assertIsNotNone(level)
     with self.assertRaises(ez_wsi_errors.InputFrameNumberOutOfRangeError):
-      level = slide.get_level_by_pixel_spacing(
-          pixel_spacing.PixelSpacing.FromMagnificationString(mag)
-      )
-      slide.get_frame(level, frame_number)  # pyrefly: ignore[bad-argument-type]
+      slide.get_frame(level, frame_number)
 
   def test_get_frame_normal(self):
     self.mock_dwi.get_frame_image.return_value = b'abc123abc123'
@@ -866,7 +871,8 @@ class DicomSlideTest(parameterized.TestCase):
         level_1.transfer_syntax_uid,
     )
     level = slide.get_level_by_pixel_spacing(slide.native_pixel_spacing)
-    frame = slide.get_frame(level, 2)  # pyrefly: ignore[bad-argument-type]
+    self.assertIsNotNone(level)
+    frame = slide.get_frame(level, 2)
     self.assertIsNotNone(
         frame,
         (
@@ -951,8 +957,9 @@ class DicomSlideTest(parameterized.TestCase):
             slide, 6, 6, 1, 1, 1, 9, 1, transfer_syntax_uid
         )
         level = slide.get_level_by_pixel_spacing(slide.native_pixel_spacing)
+        self.assertIsNotNone(level)
         result = slide._get_frame_server_transcoding(
-            level, level.instances[0], 1  # pyrefly: ignore[bad-argument-type, missing-attribute]
+            level, level.instances[0], 1
         )
         self.assertEqual(
             mock_get_frame_from_cache.call_count,
@@ -993,8 +1000,9 @@ class DicomSlideTest(parameterized.TestCase):
         transfer_syntax_which_requires_server_side_decoding,
     )
     level = slide.get_level_by_pixel_spacing(slide.native_pixel_spacing)
-    frame_1 = slide.get_frame(level, 1)  # pyrefly: ignore[bad-argument-type]
-    frame_2 = slide.get_frame(level, 1)  # pyrefly: ignore[bad-argument-type]
+    self.assertIsNotNone(level)
+    frame_1 = slide.get_frame(level, 1)
+    frame_2 = slide.get_frame(level, 1)
     self.assertIsNotNone(frame_1)
     self.assertIsNotNone(frame_2)
     self.assertTrue(
@@ -1038,20 +1046,20 @@ class DicomSlideTest(parameterized.TestCase):
           dicom_path.FromString(series_path),
           enable_client_slide_frame_decompression=False,
       )
-      slide.slide_frame_cache = local_dicom_slide_cache.InMemoryDicomSlideCache(
+      frame_cache = local_dicom_slide_cache.InMemoryDicomSlideCache(
           credential_factory.CredentialFactory()
       )
+      slide.slide_frame_cache = frame_cache
       level = slide.get_level_by_pixel_spacing(slide.native_pixel_spacing)
-      frame_1 = slide.get_frame(level, 1)  # pyrefly: ignore[bad-argument-type]
-      self.assertEqual(
-          slide.slide_frame_cache.cache_stats.frame_cache_hit_count, 0  # pyrefly: ignore[missing-attribute]
-      )
-      self.assertEqual(frame_1.image_np.tobytes(), test_frame_data)  # pyrefly: ignore[missing-attribute]
-      frame_2 = slide.get_frame(level, 1)  # pyrefly: ignore[bad-argument-type]
-      self.assertEqual(
-          slide.slide_frame_cache.cache_stats.frame_cache_hit_count, 1  # pyrefly: ignore[missing-attribute]
-      )
-      self.assertEqual(frame_2.image_np.tobytes(), test_frame_data)  # pyrefly: ignore[missing-attribute]
+      self.assertIsNotNone(level)
+      frame_1 = slide.get_frame(level, 1)
+      self.assertIsNotNone(frame_1)
+      self.assertEqual(frame_cache.cache_stats.frame_cache_hit_count, 0)
+      self.assertEqual(frame_1.image_np.tobytes(), test_frame_data)
+      frame_2 = slide.get_frame(level, 1)
+      self.assertIsNotNone(frame_2)
+      self.assertEqual(frame_cache.cache_stats.frame_cache_hit_count, 1)
+      self.assertEqual(frame_2.image_np.tobytes(), test_frame_data)
 
   def test_local_dicom_frame_retrieval(
       self,
@@ -1065,10 +1073,13 @@ class DicomSlideTest(parameterized.TestCase):
     )
     slide = self._get_local_dicom_slide(test_instance)
     level = slide.get_level_by_pixel_spacing(slide.native_pixel_spacing)
-    frame_1 = slide.get_frame(level, 1)  # pyrefly: ignore[bad-argument-type]
-    self.assertEqual(frame_1.image_np.tobytes(), test_frame_data)  # pyrefly: ignore[missing-attribute]
-    frame_2 = slide.get_frame(level, 1)  # pyrefly: ignore[bad-argument-type]
-    self.assertEqual(frame_2.image_np.tobytes(), test_frame_data)  # pyrefly: ignore[missing-attribute]
+    self.assertIsNotNone(level)
+    frame_1 = slide.get_frame(level, 1)
+    self.assertIsNotNone(frame_1)
+    self.assertEqual(frame_1.image_np.tobytes(), test_frame_data)
+    frame_2 = slide.get_frame(level, 1)
+    self.assertIsNotNone(frame_2)
+    self.assertEqual(frame_2.image_np.tobytes(), test_frame_data)
 
   @parameterized.named_parameters([
       dict(testcase_name='beyond_upper_left', x=-4, y=-4, width=4, height=4),
@@ -1092,9 +1103,10 @@ class DicomSlideTest(parameterized.TestCase):
     _init_test_slide_level_map(
         slide, 6, 6, 2, 2, 1, 9, 1, '1.2.840.10008.1.2.1'
     )
+    level = slide.get_level_by_pixel_spacing(slide.native_pixel_spacing)
+    self.assertIsNotNone(level)
     with self.assertRaises(ez_wsi_errors.SectionOutOfImageBoundsError):
-      level = slide.get_level_by_pixel_spacing(slide.native_pixel_spacing)
-      slide.get_patch(level, x, y, width, height).image_bytes()  # pyrefly: ignore[bad-argument-type]
+      slide.get_patch(level, x, y, width, height).image_bytes()
 
   @parameterized.named_parameters(
       dict(
@@ -1273,7 +1285,8 @@ class DicomSlideTest(parameterized.TestCase):
     )
     self.mock_dwi.get_frame_image.side_effect = _fake_get_frame_raw_image
     level = slide.get_level_by_pixel_spacing(slide.native_pixel_spacing)
-    patch = slide.get_patch(level, x, y, width, height)  # pyrefly: ignore[bad-argument-type]
+    self.assertIsNotNone(level)
+    patch = slide.get_patch(level, x, y, width, height)
     self.assertEqual(
         patch.pixel_spacing.pixel_spacing_mm,
         slide.native_pixel_spacing.pixel_spacing_mm,
@@ -1361,12 +1374,13 @@ class DicomSlideTest(parameterized.TestCase):
         str(dicom_path.FromPath(slide.path, instance_uid='1')): expected_array
     }
     level = slide.get_level_by_pixel_spacing(slide.native_pixel_spacing)
+    self.assertIsNotNone(level)
     patch_list = [
-        slide.get_patch(level, x, y, width, height)  # pyrefly: ignore[bad-argument-type]
+        slide.get_patch(level, x, y, width, height)
         for x, y, width, height in patch_pos_dim_list
     ]
     instance_frame_map = slide.get_patch_bounds_dicom_instance_frame_numbers(
-        level,  # pyrefly: ignore[bad-argument-type]
+        level,
         [patch.patch_bounds for patch in patch_list],
     )
 
@@ -1400,9 +1414,10 @@ class DicomSlideTest(parameterized.TestCase):
     mock_dwi.get_frame_image = mock.MagicMock()
     mock_dwi.get_frame_image.side_effect = _fake_get_frame_raw_image
     level = slide.get_level_by_pixel_spacing(slide.native_pixel_spacing)
-    patch_list = [slide.get_patch(level, 0, 0, 8, 6)]  # pyrefly: ignore[bad-argument-type]
+    self.assertIsNotNone(level)
+    patch_list = [slide.get_patch(level, 0, 0, 8, 6)]
     instance_frame_map = slide.get_patch_bounds_dicom_instance_frame_numbers(
-        level,  # pyrefly: ignore[bad-argument-type]
+        level,
         [patch.patch_bounds for patch in patch_list],
     )
     expected = {
@@ -1601,7 +1616,8 @@ class DicomSlideTest(parameterized.TestCase):
     )
     self.mock_dwi.get_frame_image.side_effect = _fake_get_frame_raw_image
     level = slide.get_level_by_pixel_spacing(slide.native_pixel_spacing)
-    patch = slide.get_patch(level, x, y, width, height)  # pyrefly: ignore[bad-argument-type]
+    self.assertIsNotNone(level)
+    patch = slide.get_patch(level, x, y, width, height)
     self.assertEqual(
         patch.pixel_spacing.pixel_spacing_mm,
         slide.native_pixel_spacing.pixel_spacing_mm,
@@ -1640,9 +1656,9 @@ class DicomSlideTest(parameterized.TestCase):
         slide, 6, 6, 2, 2, 1, 9, 1, '1.2.840.10008.1.2.1'
     )
     self.mock_dwi.get_frame_image.side_effect = _fake_get_frame_raw_image
-    image = slide.get_image(
-        slide.get_level_by_pixel_spacing(slide.native_pixel_spacing)  # pyrefly: ignore[bad-argument-type]
-    )
+    level = slide.get_level_by_pixel_spacing(slide.native_pixel_spacing)
+    self.assertIsNotNone(level)
+    image = slide.get_image(level)
     self.assertEqual(
         image.pixel_spacing.pixel_spacing_mm,
         slide.native_pixel_spacing.pixel_spacing_mm,
@@ -1791,9 +1807,9 @@ class DicomSlideTest(parameterized.TestCase):
     _init_test_slide_level_map(
         slide, 6, 6, 2, 2, 1, 9, 1, '1.2.840.10008.1.2.1'
     )
-    image = slide.get_image(
-        slide.get_level_by_pixel_spacing(slide.native_pixel_spacing)  # pyrefly: ignore[bad-argument-type]
-    )
+    level = slide.get_level_by_pixel_spacing(slide.native_pixel_spacing)
+    self.assertIsNotNone(level)
+    image = slide.get_image(level)
     self.assertEqual(image.pixel_spacing, slide.native_pixel_spacing)
     self.assertEqual([image.width, image.height], [6, 6])
     self.assertEqual(
@@ -2067,8 +2083,9 @@ class DicomSlideTest(parameterized.TestCase):
     level = slide.get_level_by_pixel_spacing(
         pixel_spacing.PixelSpacing.FromMagnificationString('10X')
     )
+    self.assertIsNotNone(level)
     patch = slide.get_patch(
-        level,  # pyrefly: ignore[bad-argument-type]
+        level,
         x=10,
         y=20,
         width=100,
@@ -2098,7 +2115,8 @@ class DicomSlideTest(parameterized.TestCase):
     expected_array = expected_array[y : y + height, x : x + width, :]
 
     level = slide.get_level_by_pixel_spacing(slide.native_pixel_spacing)
-    patch = slide.get_patch(level, x, y, width, height)  # pyrefly: ignore[bad-argument-type]
+    self.assertIsNotNone(level)
+    patch = slide.get_patch(level, x, y, width, height)
     self.assertEqual(
         patch.pixel_spacing.pixel_spacing_mm,
         slide.native_pixel_spacing.pixel_spacing_mm,
@@ -2145,7 +2163,8 @@ class DicomSlideTest(parameterized.TestCase):
         [13, 16, 17, 20, 15, 18, 19, 22], np.uint8
     ).reshape(height, width, 1)
     level = slide.get_level_by_pixel_spacing(slide.native_pixel_spacing)
-    patch = slide.get_patch(level, x, y, width, height)  # pyrefly: ignore[bad-argument-type]
+    self.assertIsNotNone(level)
+    patch = slide.get_patch(level, x, y, width, height)
     self.assertEqual(patch.pixel_spacing, slide.native_pixel_spacing)
     self.assertEqual(
         [patch.x, patch.y, patch.width, patch.height], [x, y, width, height]
@@ -3029,9 +3048,9 @@ class DicomSlideTest(parameterized.TestCase):
           dicom_path.FromString(series_path),
           enable_client_slide_frame_decompression=True,
       )
-      patch_1 = slide.get_image(
-          slide.get_level_by_pixel_spacing(slide.native_pixel_spacing)  # pyrefly: ignore[bad-argument-type]
-      ).image_bytes()
+      level = slide.get_level_by_pixel_spacing(slide.native_pixel_spacing)
+      self.assertIsNotNone(level)
+      patch_1 = slide.get_image(level).image_bytes()
       patch_1_expected = cv2.resize(
           patch_1,
           (
@@ -3073,9 +3092,9 @@ class DicomSlideTest(parameterized.TestCase):
         dicom_test_utils.test_multi_frame_dicom_instance_path()
     )
     slide = self._get_local_dicom_slide(dcm)
-    patch_1 = slide.get_image(
-        slide.get_level_by_pixel_spacing(slide.native_pixel_spacing)  # pyrefly: ignore[bad-argument-type]
-    ).image_bytes()
+    level = slide.get_level_by_pixel_spacing(slide.native_pixel_spacing)
+    self.assertIsNotNone(level)
+    patch_1 = slide.get_image(level).image_bytes()
     patch_1_expected = cv2.resize(
         patch_1,
         (
@@ -3135,9 +3154,9 @@ class DicomSlideTest(parameterized.TestCase):
           dicom_path.FromString(series_path),
           enable_client_slide_frame_decompression=True,
       )
-      patch_1 = slide.get_image(
-          slide.get_level_by_pixel_spacing(slide.native_pixel_spacing)  # pyrefly: ignore[bad-argument-type]
-      ).image_bytes()
+      level = slide.get_level_by_pixel_spacing(slide.native_pixel_spacing)
+      self.assertIsNotNone(level)
+      patch_1 = slide.get_image(level).image_bytes()
       patch_1_expected = cv2.resize(
           patch_1,
           (
@@ -3170,9 +3189,9 @@ class DicomSlideTest(parameterized.TestCase):
         dicom_test_utils.test_multi_frame_dicom_instance_path()
     )
     slide = self._get_local_dicom_slide(dcm)
-    patch_1 = slide.get_image(
-        slide.get_level_by_pixel_spacing(slide.native_pixel_spacing)  # pyrefly: ignore[bad-argument-type]
-    ).image_bytes()
+    level = slide.get_level_by_pixel_spacing(slide.native_pixel_spacing)
+    self.assertIsNotNone(level)
+    patch_1 = slide.get_image(level).image_bytes()
     patch_1_expected = cv2.resize(
         patch_1,
         (
@@ -3222,9 +3241,9 @@ class DicomSlideTest(parameterized.TestCase):
           dicom_path.FromString(series_path),
           enable_client_slide_frame_decompression=True,
       )
-      patch_1 = slide.get_image(
-          slide.get_level_by_pixel_spacing(slide.native_pixel_spacing)  # pyrefly: ignore[bad-argument-type]
-      ).image_bytes()
+      level = slide.get_level_by_pixel_spacing(slide.native_pixel_spacing)
+      self.assertIsNotNone(level)
+      patch_1 = slide.get_image(level).image_bytes()
       patch_1_expected = cv2.resize(
           patch_1,
           (
@@ -3254,9 +3273,9 @@ class DicomSlideTest(parameterized.TestCase):
         dicom_test_utils.test_multi_frame_dicom_instance_path()
     )
     slide = self._get_local_dicom_slide(dcm)
-    patch_1 = slide.get_image(
-        slide.get_level_by_pixel_spacing(slide.native_pixel_spacing)  # pyrefly: ignore[bad-argument-type]
-    ).image_bytes()
+    level = slide.get_level_by_pixel_spacing(slide.native_pixel_spacing)
+    self.assertIsNotNone(level)
+    patch_1 = slide.get_image(level).image_bytes()
     patch_1_expected = cv2.resize(
         patch_1,
         (
@@ -3304,9 +3323,9 @@ class DicomSlideTest(parameterized.TestCase):
           dicom_path.FromString(series_path),
           enable_client_slide_frame_decompression=True,
       )
-      patch_1 = slide.get_image(
-          slide.get_level_by_pixel_spacing(slide.native_pixel_spacing)  # pyrefly: ignore[bad-argument-type]
-      ).image_bytes()
+      level = slide.get_level_by_pixel_spacing(slide.native_pixel_spacing)
+      self.assertIsNotNone(level)
+      patch_1 = slide.get_image(level).image_bytes()
       patch_1_expected = cv2.resize(
           patch_1,
           (
@@ -3336,9 +3355,9 @@ class DicomSlideTest(parameterized.TestCase):
         dicom_test_utils.test_multi_frame_dicom_instance_path()
     )
     slide = self._get_local_dicom_slide(dcm)
-    patch_1 = slide.get_image(
-        slide.get_level_by_pixel_spacing(slide.native_pixel_spacing)  # pyrefly: ignore[bad-argument-type]
-    ).image_bytes()
+    level = slide.get_level_by_pixel_spacing(slide.native_pixel_spacing)
+    self.assertIsNotNone(level)
+    patch_1 = slide.get_image(level).image_bytes()
     patch_1_expected = cv2.resize(
         patch_1,
         (
@@ -3744,10 +3763,10 @@ class DicomSlideTest(parameterized.TestCase):
       self.assertLen(list(image.levels), 1)
       self.assertLen(list(image.all_levels), 1)
       self.assertEqual(list(image.all_levels), list(image.levels))
+      level = image.get_level_by_index('1.2.3.4.5')
+      self.assertIsNotNone(level)
       self.assertEqual(
-          image.get_image(image.get_level_by_index('1.2.3.4.5'))  # pyrefly: ignore[bad-argument-type]
-          .image_bytes()
-          .tobytes(),
+          image.get_image(level).image_bytes().tobytes(),
           b'abc123abc123',
       )
 
@@ -4040,10 +4059,10 @@ class DicomSlideTest(parameterized.TestCase):
           ),
           dicom_path.FromString(series_path),
       )
+      level = image.get_level_by_index('1.2.3.4.5')
+      self.assertIsNotNone(level)
       self.assertEqual(
-          image.get_level_icc_profile_bytes(
-              image.get_level_by_index('1.2.3.4.5')  # pyrefly: ignore[bad-argument-type]
-          ),
+          image.get_level_icc_profile_bytes(level),
           b'abc123abc123',
       )
 
@@ -4067,10 +4086,10 @@ class DicomSlideTest(parameterized.TestCase):
           ),
           dicom_path.FromString(series_path),
       )
+      level = image.get_level_by_index('1.2.3.4.5')
+      self.assertIsNotNone(level)
       self.assertEqual(
-          image.get_level_icc_profile_bytes(
-              image.get_level_by_index('1.2.3.4.5')  # pyrefly: ignore[bad-argument-type]
-          ),
+          image.get_level_icc_profile_bytes(level),
           b'',
       )
 

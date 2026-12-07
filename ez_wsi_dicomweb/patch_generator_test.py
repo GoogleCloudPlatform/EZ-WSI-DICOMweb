@@ -420,8 +420,9 @@ class PatchGeneratorTest(parameterized.TestCase):
         patch_size=256,
         mask=custom_tissue_mask,
     )
+    self.assertIsNotNone(patch_gen._user_provided_tissue_mask)
     self.assertEqual(
-        patch_gen._user_provided_tissue_mask.tolist(), [[0, 0], [255, 255]]  # pyrefly: ignore[missing-attribute]
+        patch_gen._user_provided_tissue_mask.tolist(), [[0, 0], [255, 255]]
     )
 
   def test_image_patch_generator(self):

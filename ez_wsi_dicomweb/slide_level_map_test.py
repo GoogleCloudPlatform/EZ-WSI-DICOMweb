@@ -895,9 +895,10 @@ class SlideLevelMapTest(parameterized.TestCase):
         level = level_map.label
       else:
         level = level_map.overview
-      self.assertEqual(level.width, 234)  # pyrefly: ignore[missing-attribute]
-      self.assertEqual(level.height, 117)  # pyrefly: ignore[missing-attribute]
-      self.assertIs(level_map.get_level(level.level_index), level)  # pyrefly: ignore[missing-attribute]
+      self.assertIsNotNone(level)
+      self.assertEqual(level.width, 234)
+      self.assertEqual(level.height, 117)
+      self.assertIs(level_map.get_level(level.level_index), level)
 
   def test_label_overview_thumbnail_images_has_no_images(self):
     images = slide_level_map._LabelOverviewThumbnailImages()
@@ -1140,14 +1141,16 @@ class SlideLevelMapTest(parameterized.TestCase):
 
   def test_resize_level_by_pixel_spacing(self):
     level = self._get_test_slide_level_map().get_level(1)
+    self.assertIsNotNone(level)
     ps = pixel_spacing_module.PixelSpacing(0.5, 0.25)
-    self.assertEqual(_round(level.scale_factors(ps)), [17.2598, 8.6301])  # pyrefly: ignore[missing-attribute]
-    ds = level.resize(ps)  # pyrefly: ignore[missing-attribute]
-    self.assertEqual((level.width, level.height), (1152, 700))  # pyrefly: ignore[missing-attribute]
+    self.assertEqual(_round(level.scale_factors(ps)), [17.2598, 8.6301])
+    ds = level.resize(ps)
+    self.assertIsInstance(ds, slide_level_map.ResizedLevel)
+    self.assertEqual((level.width, level.height), (1152, 700))
     self.assertEqual(
         _round([
-            level.pixel_spacing.column_spacing_mm,  # pyrefly: ignore[missing-attribute]
-            level.pixel_spacing.row_spacing_mm,  # pyrefly: ignore[missing-attribute]
+            level.pixel_spacing.column_spacing_mm,
+            level.pixel_spacing.row_spacing_mm,
         ]),
         [0.029, 0.029],
     )
@@ -1163,14 +1166,16 @@ class SlideLevelMapTest(parameterized.TestCase):
 
   def test_resize_level_by_dim(self):
     level = self._get_test_slide_level_map().get_level(1)
+    self.assertIsNotNone(level)
     target_dim = slide_level_map.ImageDimensions(66, 81)
-    self.assertEqual(_round(level.scale_factors(target_dim)), [17.4545, 8.642])  # pyrefly: ignore[missing-attribute]
-    ds = level.resize(target_dim)  # pyrefly: ignore[missing-attribute]
-    self.assertEqual((level.width, level.height), (1152, 700))  # pyrefly: ignore[missing-attribute]
+    self.assertEqual(_round(level.scale_factors(target_dim)), [17.4545, 8.642])
+    ds = level.resize(target_dim)
+    self.assertIsInstance(ds, slide_level_map.ResizedLevel)
+    self.assertEqual((level.width, level.height), (1152, 700))
     self.assertEqual(
         _round([
-            level.pixel_spacing.column_spacing_mm,  # pyrefly: ignore[missing-attribute]
-            level.pixel_spacing.row_spacing_mm,  # pyrefly: ignore[missing-attribute]
+            level.pixel_spacing.column_spacing_mm,
+            level.pixel_spacing.row_spacing_mm,
         ]),
         [0.029, 0.029],
     )
@@ -1186,30 +1191,33 @@ class SlideLevelMapTest(parameterized.TestCase):
 
   def test_resize_level_by_level_without_ps_produces_undefined_dim(self):
     level = self._get_test_slide_level_map().get_level(1)
-    level_with_undefined_ps = dataclasses.replace(  # pyrefly: ignore[bad-specialization]
+    self.assertIsNotNone(level)
+    level_with_undefined_ps = dataclasses.replace(
         level, pixel_spacing=pixel_spacing_module.UndefinedPixelSpacing()
     )
     target_dim = slide_level_map.ImageDimensions(66, 81)
     self.assertFalse(
-        level_with_undefined_ps.resize(target_dim).pixel_spacing.is_defined  # pyrefly: ignore[missing-attribute]
+        level_with_undefined_ps.resize(target_dim).pixel_spacing.is_defined
     )
 
   def test_get_level_sf_for_level_with_no_ps_from_level(self):
     level = self._get_test_slide_level_map().get_level(1)
-    level_with_undefined_ps = dataclasses.replace(  # pyrefly: ignore[bad-specialization]
+    self.assertIsNotNone(level)
+    level_with_undefined_ps = dataclasses.replace(
         level, pixel_spacing=pixel_spacing_module.UndefinedPixelSpacing()
     )
     # Another set of levels diffent pyramid.
     level_map = slide_level_map.SlideLevelMap(self.dicom_objects)
     level_2 = typing.cast(slide_level_map.Level, level_map.get_level(2))
     self.assertEqual(
-        level_with_undefined_ps.scale_factors(level_2),  # pyrefly: ignore[missing-attribute]
+        level_with_undefined_ps.scale_factors(level_2),
         (0.023316062176165803, 0.007029241645244216),
     )
 
   def test_get_level_sf_for_level_with_no_ps_from_ds_level(self):
     level = self._get_test_slide_level_map().get_level(1)
-    level_with_undefined_ps = dataclasses.replace(  # pyrefly: ignore[bad-specialization]
+    self.assertIsNotNone(level)
+    level_with_undefined_ps = dataclasses.replace(
         level, pixel_spacing=pixel_spacing_module.UndefinedPixelSpacing()
     )
     # Another set of levels diffent pyramid.
@@ -1217,17 +1225,18 @@ class SlideLevelMapTest(parameterized.TestCase):
     level_2 = typing.cast(slide_level_map.Level, level_map.get_level(2))
     ds = level_2.resize(
         slide_level_map.ImageDimensions(
-            level_with_undefined_ps.width / 2,  # pyrefly: ignore[missing-attribute]
-            level_with_undefined_ps.height / 3,  # pyrefly: ignore[missing-attribute]
+            level_with_undefined_ps.width // 2,
+            level_with_undefined_ps.height // 3,
         )
     )
     self.assertEqual(
-        level_with_undefined_ps.scale_factors(ds), (2.0, 3.004291845493562)  # pyrefly: ignore[missing-attribute]
+        level_with_undefined_ps.scale_factors(ds), (2.0, 3.004291845493562)
     )
 
   def test_get_level_resize_for_level_with_no_ps_from_ds_level(self):
     level = self._get_test_slide_level_map().get_level(1)
-    level_with_undefined_ps = dataclasses.replace(  # pyrefly: ignore[bad-specialization]
+    self.assertIsNotNone(level)
+    level_with_undefined_ps = dataclasses.replace(
         level, pixel_spacing=pixel_spacing_module.UndefinedPixelSpacing()
     )
     # Another set of levels different pyramid.
@@ -1235,51 +1244,54 @@ class SlideLevelMapTest(parameterized.TestCase):
     level_2 = typing.cast(slide_level_map.Level, level_map.get_level(2))
     ds = level_2.resize(
         slide_level_map.ImageDimensions(
-            level_with_undefined_ps.width / 2,  # pyrefly: ignore[missing-attribute]
-            level_with_undefined_ps.height / 3,  # pyrefly: ignore[missing-attribute]
+            level_with_undefined_ps.width // 2,
+            level_with_undefined_ps.height // 3,
         )
     )
-    result = level_with_undefined_ps.resize(ds)  # pyrefly: ignore[missing-attribute]
+    result = level_with_undefined_ps.resize(ds)
     self.assertEqual((result.width, result.height), (576, 233))
 
   def test_resize_level_equal(self):
     level = self._get_test_slide_level_map().get_level(1)
-    resize_level_1 = level.resize(  # pyrefly: ignore[missing-attribute]
+    self.assertIsNotNone(level)
+    resize_level_1 = level.resize(
         slide_level_map.ImageDimensions(
-            level.width // 2,  # pyrefly: ignore[missing-attribute]
-            level.height // 3,  # pyrefly: ignore[missing-attribute]
+            level.width // 2,
+            level.height // 3,
         )
     )
-    resize_level_2 = level.resize(  # pyrefly: ignore[missing-attribute]
+    resize_level_2 = level.resize(
         slide_level_map.ImageDimensions(
-            level.width // 2,  # pyrefly: ignore[missing-attribute]
-            level.height // 3,  # pyrefly: ignore[missing-attribute]
+            level.width // 2,
+            level.height // 3,
         )
     )
     self.assertEqual(resize_level_1, resize_level_2)
 
   def test_resize_level_not_equal_different_dim(self):
     level = self._get_test_slide_level_map().get_level(1)
-    resize_level_1 = level.resize(  # pyrefly: ignore[missing-attribute]
+    self.assertIsNotNone(level)
+    resize_level_1 = level.resize(
         slide_level_map.ImageDimensions(
-            level.width // 2,  # pyrefly: ignore[missing-attribute]
-            level.height // 3,  # pyrefly: ignore[missing-attribute]
+            level.width // 2,
+            level.height // 3,
         )
     )
-    resize_level_2 = level.resize(  # pyrefly: ignore[missing-attribute]
+    resize_level_2 = level.resize(
         slide_level_map.ImageDimensions(
-            level.width // 3,  # pyrefly: ignore[missing-attribute]
-            level.height // 5,  # pyrefly: ignore[missing-attribute]
+            level.width // 3,
+            level.height // 5,
         )
     )
     self.assertNotEqual(resize_level_1, resize_level_2)
 
   def test_resize_level_not_equal_different_source(self):
     level = self._get_test_slide_level_map().get_level(1)
-    resize_level_1 = level.resize(  # pyrefly: ignore[missing-attribute]
+    self.assertIsNotNone(level)
+    resize_level_1 = level.resize(
         slide_level_map.ImageDimensions(
-            level.width // 2,  # pyrefly: ignore[missing-attribute]
-            level.height // 3,  # pyrefly: ignore[missing-attribute]
+            level.width // 2,
+            level.height // 3,
         )
     )
     level_map = slide_level_map.SlideLevelMap(self.dicom_objects)
@@ -1294,10 +1306,11 @@ class SlideLevelMapTest(parameterized.TestCase):
 
   def test_resize_level_not_equal_not_level(self):
     level = self._get_test_slide_level_map().get_level(1)
-    resize_level_1 = level.resize(  # pyrefly: ignore[missing-attribute]
+    self.assertIsNotNone(level)
+    resize_level_1 = level.resize(
         slide_level_map.ImageDimensions(
-            level.width // 2,  # pyrefly: ignore[missing-attribute]
-            level.height // 3,  # pyrefly: ignore[missing-attribute]
+            level.width // 2,
+            level.height // 3,
         )
     )
     self.assertNotEqual(resize_level_1, 'A')
@@ -1341,7 +1354,9 @@ class SlideLevelMapTest(parameterized.TestCase):
     for obj in self.dicom_objects:
       obj.dicom_tags[tags.PHOTOMETRIC_INTERPRETATION.number] = tag_value
     level_map = slide_level_map.SlideLevelMap(self.dicom_objects)
-    self.assertEqual(level_map.get_level(1).photometric_interpretation, 'RGB')  # pyrefly: ignore[missing-attribute]
+    level = level_map.get_level(1)
+    self.assertIsNotNone(level)
+    self.assertEqual(level.photometric_interpretation, 'RGB')
 
 
 if __name__ == '__main__':

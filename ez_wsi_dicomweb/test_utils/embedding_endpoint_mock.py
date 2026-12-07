@@ -84,6 +84,7 @@ class V2DicomEmbeddingEndpointMock:
           json_metadata=metadata,
       )
       ps = slide.get_instance_pixel_spacing(dicom_instance_uids[0])
+      assert ps is not None
       slide_embeddings = {}
       slide_embeddings[_EndpointJsonKeys.PATCH_EMBEDDINGS] = []
       for patch_coordinates in embedding_request[
@@ -93,8 +94,9 @@ class V2DicomEmbeddingEndpointMock:
         y = patch_coordinates[_EndpointJsonKeys.Y_ORIGIN]
         width = patch_coordinates[_EndpointJsonKeys.WIDTH]
         height = patch_coordinates[_EndpointJsonKeys.HEIGHT]
-        level = slide.get_level_by_pixel_spacing(ps)  # pyrefly: ignore[bad-argument-type]
-        slide_patch = slide.get_patch(level, x, y, width, height)  # pyrefly: ignore[bad-argument-type]
+        level = slide.get_level_by_pixel_spacing(ps)
+        assert level is not None
+        slide_patch = slide.get_patch(level, x, y, width, height)
         image_bytes = slide_patch.image_bytes()
 
         # Mock the embedding as the per channel patch average.
@@ -249,17 +251,19 @@ def _get_dicom_patch_image_bytes(
 ) -> np.ndarray:
   """Returns the image bytes for a dicom patch."""
   del patch_index
-  level = slide.get_level_by_pixel_spacing(ps)  # pyrefly: ignore[bad-argument-type]
+  assert ps is not None
+  level = slide.get_level_by_pixel_spacing(ps)
+  assert level is not None
   if patch is None:
-    patch = _Patch(0, 0, level.width, level.height)  # pyrefly: ignore[missing-attribute]
+    patch = _Patch(0, 0, level.width, level.height)
   return slide.get_patch(
-      level, patch.x, patch.y, patch.width, patch.height  # pyrefly: ignore[bad-argument-type]
+      level, patch.x, patch.y, patch.width, patch.height
   ).image_bytes()
 
 
 def _get_gcs_patch_image_bytes(
     gcs_image_url: str,
-    credential_factory: credential_factory_module.CredentialFactory,
+    credential_factory: credential_factory_module.AbstractCredentialFactory,
     image: Optional[gcs_image.GcsImage],
     patch_metadata: Optional[List[str]],
     patch_index: int,
@@ -267,11 +271,11 @@ def _get_gcs_patch_image_bytes(
 ) -> np.ndarray:
   """Returns the image bytes for a gcs patch."""
   if patch_metadata is not None and patch_metadata:
-    patch = gcs_image.GcsPatch.create_from_json(patch_metadata[patch_index])  # pyrefly: ignore[bad-assignment]
+    gcs_patch = gcs_image.GcsPatch.create_from_json(patch_metadata[patch_index])
     # Optimization remove image compressed bytes.
     # Bytes only needed to be retained to call embedding api.
-    patch.source.clear_source_image_compressed_bytes()  # pyrefly: ignore[missing-attribute]
-    if patch.x != 0 or patch.y != 0:  # pyrefly: ignore[missing-attribute]
+    gcs_patch.source.clear_source_image_compressed_bytes()
+    if gcs_patch.x != 0 or gcs_patch.y != 0:
       raise ValueError('InvalidPatch Position')
   else:
     if image is None:
@@ -281,8 +285,8 @@ def _get_gcs_patch_image_bytes(
       )
     if patch is None:
       patch = _Patch(0, 0, image.width, image.height)
-    patch = image.get_patch(patch.x, patch.y, patch.width, patch.height)  # pyrefly: ignore[bad-assignment]
-  return patch.image_bytes()  # pyrefly: ignore[missing-attribute]
+    gcs_patch = image.get_patch(patch.x, patch.y, patch.width, patch.height)
+  return gcs_patch.image_bytes()
 
 
 def _add_mock_temp_bias_input_type(
@@ -377,7 +381,7 @@ class MedSigLipEmbeddingEndpointMock(
           get_patch_image_bytes = functools.partial(
               _get_gcs_patch_image_bytes,
               gcs_uri,
-              dcf,  # pyrefly: ignore[bad-argument-type]
+              dcf,
               image,
               patch_metadata,
           )

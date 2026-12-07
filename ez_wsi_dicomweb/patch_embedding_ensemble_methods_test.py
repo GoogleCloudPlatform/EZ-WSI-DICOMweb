@@ -69,6 +69,9 @@ class PatchEmbeddingEnsembleMethodsTest(parameterized.TestCase):
         .PixelMeasuresSequence[0]
         .PixelSpacing
     )
+    level = self.slide.get_level_by_pixel_spacing(self.ps)
+    self.assertIsNotNone(level)
+    self.level = level
 
   @parameterized.named_parameters([
       dict(
@@ -110,7 +113,7 @@ class PatchEmbeddingEnsembleMethodsTest(parameterized.TestCase):
         y=0,
         width=500,
         height=600,
-        source_image_level=self.slide.get_level_by_pixel_spacing(self.ps),  # pyrefly: ignore[bad-argument-type]
+        source_image_level=self.level,
     )
     results = list(method.generate_ensemble(self.endpoint, test_patch))
     self.assertLen(results, 1)
@@ -142,7 +145,7 @@ class PatchEmbeddingEnsembleMethodsTest(parameterized.TestCase):
         y=0,
         width=500,
         height=600,
-        source_image_level=self.slide.get_level_by_pixel_spacing(self.ps),  # pyrefly: ignore[bad-argument-type]
+        source_image_level=self.level,
     )
     method._position = 'bad'  # pyrefly: ignore[bad-assignment]
     with self.assertRaises(
@@ -178,7 +181,7 @@ class PatchEmbeddingEnsembleMethodsTest(parameterized.TestCase):
         y=y,
         width=width,
         height=height,
-        source_image_level=self.slide.get_level_by_pixel_spacing(self.ps),  # pyrefly: ignore[bad-argument-type]
+        source_image_level=self.level,
     )
     method._position = 'bad'  # pyrefly: ignore[bad-assignment]
     with self.assertRaises(ez_wsi_errors.PatchEmbeddingDimensionError):
@@ -208,7 +211,7 @@ class PatchEmbeddingEnsembleMethodsTest(parameterized.TestCase):
         y=0,
         width=width,
         height=height,
-        source_image_level=self.slide.get_level_by_pixel_spacing(self.ps),  # pyrefly: ignore[bad-argument-type]
+        source_image_level=self.level,
     )
     method._position = 'bad'  # pyrefly: ignore[bad-assignment]
     with self.assertRaises(ez_wsi_errors.PatchEmbeddingDimensionError):
@@ -224,7 +227,7 @@ class PatchEmbeddingEnsembleMethodsTest(parameterized.TestCase):
         y=0,
         width=1024,
         height=768,
-        source_image_level=self.slide.get_level_by_pixel_spacing(self.ps),  # pyrefly: ignore[bad-argument-type]
+        source_image_level=self.level,
     )
     with self.assertRaises(ez_wsi_errors.SinglePatchEmbeddingEnsembleError):
       method.reduce_ensemble(test_patch, [])
@@ -241,7 +244,7 @@ class PatchEmbeddingEnsembleMethodsTest(parameterized.TestCase):
         y=0,
         width=1024,
         height=768,
-        source_image_level=self.slide.get_level_by_pixel_spacing(self.ps),  # pyrefly: ignore[bad-argument-type]
+        source_image_level=self.level,
     )
     result = patch_embedding_types.EmbeddingResult(
         test_patch, np.zeros((10, 10))
@@ -259,7 +262,7 @@ class PatchEmbeddingEnsembleMethodsTest(parameterized.TestCase):
         y=0,
         width=1024,
         height=768,
-        source_image_level=self.slide.get_level_by_pixel_spacing(self.ps),  # pyrefly: ignore[bad-argument-type]
+        source_image_level=self.level,
     )
     mock_embedding = np.zeros((10, 10))
     result = patch_embedding_types.EmbeddingResult(test_patch, mock_embedding)
@@ -275,7 +278,7 @@ class PatchEmbeddingEnsembleMethodsTest(parameterized.TestCase):
         y=0,
         width=224,
         height=224,
-        source_image_level=self.slide.get_level_by_pixel_spacing(self.ps),  # pyrefly: ignore[bad-argument-type]
+        source_image_level=self.level,
     )
     self.assertLen(list(method.generate_ensemble(self.endpoint, test_patch)), 1)
 
@@ -311,7 +314,7 @@ class PatchEmbeddingEnsembleMethodsTest(parameterized.TestCase):
         y=0,
         width=width,
         height=height,
-        source_image_level=self.slide.get_level_by_pixel_spacing(self.ps),  # pyrefly: ignore[bad-argument-type]
+        source_image_level=self.level,
     )
     with self.assertRaises(ez_wsi_errors.PatchEmbeddingDimensionError):
       list(method.generate_ensemble(self.endpoint, test_patch))
@@ -352,7 +355,7 @@ class PatchEmbeddingEnsembleMethodsTest(parameterized.TestCase):
         y=0,
         width=512,
         height=512,
-        source_image_level=self.slide.get_level_by_pixel_spacing(self.ps),  # pyrefly: ignore[bad-argument-type]
+        source_image_level=self.level,
     )
     self.assertLen(
         list(method.generate_ensemble(self.endpoint, test_patch)), expected
@@ -393,7 +396,7 @@ class PatchEmbeddingEnsembleMethodsTest(parameterized.TestCase):
         y=0,
         width=512,
         height=512,
-        source_image_level=self.slide.get_level_by_pixel_spacing(self.ps),  # pyrefly: ignore[bad-argument-type]
+        source_image_level=self.level,
     )
     for patch, expected_cooord in zip(
         method.generate_ensemble(self.endpoint, test_patch), expected
@@ -432,7 +435,7 @@ class PatchEmbeddingEnsembleMethodsTest(parameterized.TestCase):
         y=0,
         width=1024,
         height=768,
-        source_image_level=self.slide.get_level_by_pixel_spacing(self.ps),  # pyrefly: ignore[bad-argument-type]
+        source_image_level=self.level,
     )
     with self.assertRaises(ez_wsi_errors.MeanPatchEmbeddingEnsembleError):
       method.reduce_ensemble(test_patch, [])
@@ -445,7 +448,7 @@ class PatchEmbeddingEnsembleMethodsTest(parameterized.TestCase):
         y=0,
         width=200,
         height=200,
-        source_image_level=self.slide.get_level_by_pixel_spacing(self.ps),  # pyrefly: ignore[bad-argument-type]
+        source_image_level=self.level,
     )
     with self.assertRaises(ez_wsi_errors.PatchEmbeddingDimensionError):
       list(method.generate_ensemble(self.endpoint, test_patch))
@@ -458,7 +461,7 @@ class PatchEmbeddingEnsembleMethodsTest(parameterized.TestCase):
         y=0,
         width=1024,
         height=768,
-        source_image_level=self.slide.get_level_by_pixel_spacing(self.ps),  # pyrefly: ignore[bad-argument-type]
+        source_image_level=self.level,
     )
     embedding_result_1 = patch_embedding_types.EmbeddingResult(
         test_patch, np.asarray([1.0, 1.0])
@@ -480,7 +483,7 @@ class PatchEmbeddingEnsembleMethodsTest(parameterized.TestCase):
         y=0,
         width=1024,
         height=768,
-        source_image_level=self.slide.get_level_by_pixel_spacing(self.ps),  # pyrefly: ignore[bad-argument-type]
+        source_image_level=self.level,
     )
     embedding_result_1 = patch_embedding_types.EmbeddingResult(
         test_patch, np.asarray([1, 1], dtype=np.int32)
@@ -502,7 +505,7 @@ class PatchEmbeddingEnsembleMethodsTest(parameterized.TestCase):
         y=0,
         width=1024,
         height=768,
-        source_image_level=self.slide.get_level_by_pixel_spacing(self.ps),  # pyrefly: ignore[bad-argument-type]
+        source_image_level=self.level,
     )
     embedding_result_1 = patch_embedding_types.PatchEmbeddingEnsembleResult(
         patch_embedding_types.PatchEmbeddingSource(test_patch, test_patch, '1'),
@@ -526,7 +529,7 @@ class PatchEmbeddingEnsembleMethodsTest(parameterized.TestCase):
         y=0,
         width=1024,
         height=768,
-        source_image_level=self.slide.get_level_by_pixel_spacing(self.ps),  # pyrefly: ignore[bad-argument-type]
+        source_image_level=self.level,
     )
     embedding_result_1 = patch_embedding_types.PatchEmbeddingEnsembleResult(
         patch_embedding_types.PatchEmbeddingSource(test_patch, test_patch, '1'),
@@ -546,7 +549,7 @@ class PatchEmbeddingEnsembleMethodsTest(parameterized.TestCase):
         y=0,
         width=1024,
         height=700,
-        source_image_level=self.slide.get_level_by_pixel_spacing(self.ps),  # pyrefly: ignore[bad-argument-type]
+        source_image_level=self.level,
     )
     patches = list(method.generate_ensemble(self.endpoint, test_patch))
     self.assertLen(patches, 5)
@@ -568,7 +571,7 @@ class PatchEmbeddingEnsembleMethodsTest(parameterized.TestCase):
         y=0,
         width=224,
         height=224,
-        source_image_level=self.slide.get_level_by_pixel_spacing(self.ps),  # pyrefly: ignore[bad-argument-type]
+        source_image_level=self.level,
     )
     patches = list(method.generate_ensemble(self.endpoint, test_patch))
     self.assertLen(patches, 1)

@@ -17,7 +17,7 @@
 import http.client
 import io
 import json
-from typing import Any, List, Mapping, MutableMapping
+from typing import Any, Mapping, MutableMapping, Sequence
 from unittest import mock
 
 from absl.testing import absltest
@@ -106,7 +106,7 @@ class DicomWebInterfaceTest(parameterized.TestCase):
 
   def _create_test_dwi_qidors(
       self,
-      all_studies_json: List[Mapping[str, Any]],
+      all_studies_json: Sequence[Mapping[str, Any]],
   ) -> dicom_web_interface.DicomWebInterface:
     self.enter_context(
         mock.patch.object(
@@ -233,7 +233,7 @@ class DicomWebInterfaceTest(parameterized.TestCase):
             }
         },
     ]
-    dwi = self._create_test_dwi_qidors(all_studies_json)  # pyrefly: ignore[bad-argument-type]
+    dwi = self._create_test_dwi_qidors(all_studies_json)
     studies = dwi.get_studies(self._dicom_store_path)
     self.assertCountEqual(
         studies,
@@ -285,7 +285,7 @@ class DicomWebInterfaceTest(parameterized.TestCase):
             },
         },
     ]
-    dwi = self._create_test_dwi_qidors(all_series_json)  # pyrefly: ignore[bad-argument-type]
+    dwi = self._create_test_dwi_qidors(all_series_json)
     series = dwi.get_series(self._dicom_store_path)
     self.assertCountEqual(
         series,
@@ -311,7 +311,7 @@ class DicomWebInterfaceTest(parameterized.TestCase):
             'vr': 'UI',
         }
     }]
-    dwi = self._create_test_dwi_qidors(all_series_json)  # pyrefly: ignore[bad-argument-type]
+    dwi = self._create_test_dwi_qidors(all_series_json)
     instances = dwi.get_series(self._study_path_1)
     self.assertEqual(
         instances[0],
@@ -342,7 +342,7 @@ class DicomWebInterfaceTest(parameterized.TestCase):
             },
         },
     ]
-    dwi = self._create_test_dwi_qidors(all_instances_json)  # pyrefly: ignore[bad-argument-type]
+    dwi = self._create_test_dwi_qidors(all_instances_json)
     instances = dwi.get_instances(self._instance_path_1)
     self.assertEqual(
         instances,
@@ -389,7 +389,7 @@ class DicomWebInterfaceTest(parameterized.TestCase):
             },
         },
     ]
-    dwi = self._create_test_dwi_qidors(all_instances_json)  # pyrefly: ignore[bad-argument-type]
+    dwi = self._create_test_dwi_qidors(all_instances_json)
     instances = dwi.get_instances(self._dicom_store_path)
     self.assertCountEqual(
         instances,
@@ -416,7 +416,7 @@ class DicomWebInterfaceTest(parameterized.TestCase):
             'vr': 'UI',
         },
     }]
-    dwi = self._create_test_dwi_qidors(all_instances_json)  # pyrefly: ignore[bad-argument-type]
+    dwi = self._create_test_dwi_qidors(all_instances_json)
     instances = dwi.get_instances(self._study_path_1)
     self.assertEqual(
         instances[0],
@@ -444,7 +444,7 @@ class DicomWebInterfaceTest(parameterized.TestCase):
         '00480006': {'Value': [98816], 'vr': 'UL'},
         '00480007': {'Value': [199168], 'vr': 'UL'},
     }]
-    dwi = self._create_test_dwi_qidors(all_instances_json)  # pyrefly: ignore[bad-argument-type]
+    dwi = self._create_test_dwi_qidors(all_instances_json)
     instances = dwi.get_instances(self._series_path_1)
     self.assertEqual(
         instances[0],
@@ -527,7 +527,7 @@ class DicomWebInterfaceTest(parameterized.TestCase):
     }
     instance_metadata.update(icc_profile_metadata)
     all_instances_json = [instance_metadata]
-    dwi = self._create_test_dwi_qidors(all_instances_json)  # pyrefly: ignore[bad-argument-type]
+    dwi = self._create_test_dwi_qidors(all_instances_json)
     instances = dwi.get_instances(self._series_path_1)
     self.assertEqual(
         instances[0],

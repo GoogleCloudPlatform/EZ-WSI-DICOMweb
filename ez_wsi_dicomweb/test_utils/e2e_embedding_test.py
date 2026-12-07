@@ -160,6 +160,7 @@ def main(unused_argv: Sequence[str]) -> None:
       ),
       maximum_downsample=8.0,  # maximum of 8x downsampling.
   )
+  assert level is not None
 
   # Iterates over range of embedding request clounds.
   for number_of_embeddings in EMBEDDING_REQUEST_COUNTS_FLAG.value:
@@ -169,7 +170,7 @@ def main(unused_argv: Sequence[str]) -> None:
     # Perform one request, to warm up embedding model before averging time.
     for i in range(count + 1):
       patches = _create_patch_iterator(
-          endpoint, ds, level, number_of_embeddings  # pyrefly: ignore[bad-argument-type]
+          endpoint, ds, level, number_of_embeddings
       )
       start_time = time.time()
       # Request embeddings for patches; transform to iterator to list to

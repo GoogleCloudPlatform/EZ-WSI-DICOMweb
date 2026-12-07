@@ -497,7 +497,8 @@ class LocalDicomSlideCacheTest(parameterized.TestCase):
           ' instance_cache_worker_trace_uid:(.*?)',
           mk_logger.call_args.args[1],
       )
-    results = match.groups()  # pyrefly: ignore[missing-attribute]
+    self.assertIsNotNone(match)
+    results = match.groups()
     return {
         'instance_cache_lifetime_trace_uid': results[0],
         'instance_cache_worker_trace_uid': results[1],

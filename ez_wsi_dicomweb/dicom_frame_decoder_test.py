@@ -42,7 +42,7 @@ def _rgb_image_almost_equal(
     image_1: np.ndarray, image_2: np.ndarray, threshold: int = 3
 ) -> bool:
   """Test image RGB bytes values are close."""
-  return np.all(np.abs(image_1 - image_2) < threshold)  # pyrefly: ignore[bad-return]
+  return bool(np.all(np.abs(image_1 - image_2) < threshold))
 
 
 class DicomFrameDecoderTest(parameterized.TestCase):
@@ -72,8 +72,9 @@ class DicomFrameDecoderTest(parameterized.TestCase):
     decoded_img = dicom_frame_decoder.decode_dicom_compressed_frame_bytes(
         img, dicom_frame_decoder.DicomTransferSyntax.JPEG_BASELINE.value
     )
+    self.assertIsNotNone(decoded_img)
     self.assertTrue(
-        _rgb_image_almost_equal(decoded_img, _expected_jpeg_np_array())  # pyrefly: ignore[bad-argument-type]
+        _rgb_image_almost_equal(decoded_img, _expected_jpeg_np_array())
     )
 
   def test_decode_compressed_frame_bytes_cv2(self):
@@ -81,8 +82,9 @@ class DicomFrameDecoderTest(parameterized.TestCase):
     decoded_img = dicom_frame_decoder.decode_dicom_compressed_frame_bytes(
         img, dicom_frame_decoder.DicomTransferSyntax.JPEG_BASELINE.value
     )
+    self.assertIsNotNone(decoded_img)
     self.assertTrue(
-        _rgb_image_almost_equal(decoded_img, _expected_jpeg_np_array())  # pyrefly: ignore[bad-argument-type]
+        _rgb_image_almost_equal(decoded_img, _expected_jpeg_np_array())
     )
 
   def test_decode_jpeg2k_frame_bytes_similar_to_jpeg_bytes(self):
@@ -94,7 +96,9 @@ class DicomFrameDecoderTest(parameterized.TestCase):
         _read_test_img('dcm_frame_6.jpg'),
         dicom_frame_decoder.DicomTransferSyntax.JPEG_BASELINE.value,
     )
-    self.assertTrue(_rgb_image_almost_equal(jpeg_2000, jpeg))  # pyrefly: ignore[bad-argument-type]
+    self.assertIsNotNone(jpeg_2000)
+    self.assertIsNotNone(jpeg)
+    self.assertTrue(_rgb_image_almost_equal(jpeg_2000, jpeg))
 
   @mock.patch.object(cv2, 'imdecode', autospec=True)
   def test_decode_invalid_jpeg2k_frame_bytes_returns_none(self, im_decode_mock):
@@ -125,7 +129,9 @@ class DicomFrameDecoderTest(parameterized.TestCase):
       ),
   ])
   def test_pad_frame_equal(self, ary, expected):
-    self.assertEqual(dicom_frame_decoder._pad_frame(ary).shape, expected)  # pyrefly: ignore[missing-attribute]
+    padded = dicom_frame_decoder._pad_frame(ary)
+    self.assertIsNotNone(padded)
+    self.assertEqual(padded.shape, expected)
 
 
 if __name__ == '__main__':
